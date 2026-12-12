@@ -166,18 +166,25 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "packaged builder self-check failed" }
 
           # Drop artefacts the self-check leaves behind; they are not part of the deliverable.
-          Remove-Item "$stage/*/selfcheck-result.txt","$stage/*/builder-selfcheck-result.txt" -Force -ErrorAction SilentlyContinue
-          Remove-Item "$stage/*/data" -Recurse -Force -ErrorAction SilentlyContinue
+          # Use Get-ChildItem|Remove-Item rather than wildcard paths: wildcards in Remove-Item
+          # -Path with multiple comma-separated patterns is where the previous attempt died.
+          Get-ChildItem $stage -Recurse -Force -Include "selfcheck-result.txt","builder-selfcheck-result.txt" |
+            Remove-Item -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $stage -Recurse -Force -Directory -Filter "data" |
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-          # SHA-256 of every file inside the package, sorted, relative paths.
-          Push-Location $stage
-          Get-ChildItem -Recurse -File | Sort-Object FullName | ForEach-Object {
-            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            $rel = [System.IO.Path]::GetRelativePath($PWD.Path, $_.FullName) -replace '\\','/'
-            "$h  $rel"
-          } | Set-Content -Encoding ascii "$stage/SHA256SUMS.txt"
-          Pop-Location
-          "SHA256SUMS_ENTRIES=$((Get-Content "$stage/SHA256SUMS.txt").Count)" | Out-File -Append -Encoding utf8 $log
+          # SHA-256 of every file inside the package: sorted, relative, forward slashes.
+          $stageFull = (Resolve-Path $stage).Path
+          $stageFullWin = $stageFull -replace '/', [System.IO.Path]::DirectorySeparatorChar
+          $lines = Get-ChildItem $stageFullWin -Recurse -File |
+            Sort-Object FullName |
+            ForEach-Object {
+              $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
+              $rel = [System.IO.Path]::GetRelativePath($stageFullWin, $_.FullName).Replace([System.IO.Path]::DirectorySeparatorChar, '/')
+              "$hash  $rel"
+            }
+          Set-Content -LiteralPath "$stageFullWin\SHA256SUMS.txt" -Value $lines -Encoding ascii
+          "SHA256SUMS_ENTRIES=$($lines.Count)" | Out-File -Append -Encoding utf8 $log
 
           # One zip for the whole ecosystem, plus standalone zips per app for convenience.
           $zip = "release/$pkgName-win-x64.zip"
@@ -190,10 +197,11 @@ jobs:
           }
 
           # Hashes of the downloadable archives themselves.
-          Get-ChildItem release -Filter *.zip | Sort-Object Name | ForEach-Object {
-            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+          $releaseLines = Get-ChildItem (Resolve-Path release).Path -Filter *.zip | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$h  $($_.Name)  $($_.Length) bytes"
-          } | Set-Content -Encoding ascii "release/SHA256SUMS.txt"
+          }
+          Set-Content -LiteralPath (Join-Path (Resolve-Path release).Path "SHA256SUMS.txt") -Value $releaseLines -Encoding ascii
 
           Get-ChildItem release | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200 | Out-File -Append -Encoding utf8 $log
           Get-Content release/SHA256SUMS.txt | Out-File -Append -Encoding utf8 $log
