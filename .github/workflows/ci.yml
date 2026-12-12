@@ -79,7 +79,12 @@ jobs:
                 }
               }
             }
-          } else { "NO_TRX" | Out-File -Append -Encoding utf8 $log }
+          } else {
+            # Nothing was produced (a build failure upstream) - keep the marker but make the reason explicit.
+            "NO_TRX (dotnet test produced no trx; inspect TEST_EXIT above)" | Out-File -Append -Encoding utf8 $log
+          }
+          # Surface the machine-readable summary in the job log too, so it is one click away.
+          Get-Content $log | Select-String -Pattern "TRX TOTAL=|NO_TRX" | Select-Object -Last 2
 
       - name: Publish + smoke test
         timeout-minutes: 15
