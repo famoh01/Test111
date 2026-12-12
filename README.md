@@ -18,6 +18,35 @@ end-to-end verification.
 Shared engine (`LC.Core.dll`): scanning, hashing, diffing, packaging, `LCD1` binary deltas,
 resumable HTTP downloads with retry/bandwidth limits, SQLite state, and the dark-fantasy WPF theme.
 
+## Download
+
+Prebuilt, self-contained Windows x64 binaries (no .NET runtime required), attached to the
+[v1.0.0 release](https://github.com/famoh01/Test111/releases/tag/v1.0.0):
+
+| File | Size | What it is |
+|---|---|---|
+| [LC-Launcher-Ecosystem-1.0.0-win-x64.zip](https://github.com/famoh01/Test111/releases/download/v1.0.0/LC-Launcher-Ecosystem-1.0.0-win-x64.zip) | 165.5 MiB | **Everything**: launcher, builder, sample patch server, README, BUILDING, LICENSE, per-file hashes |
+| [LcLauncher-1.0.0-win-x64.zip](https://github.com/famoh01/Test111/releases/download/v1.0.0/LcLauncher-1.0.0-win-x64.zip) | 65.1 MiB | Player launcher only |
+| [LcPatchBuilder-1.0.0-win-x64.zip](https://github.com/famoh01/Test111/releases/download/v1.0.0/LcPatchBuilder-1.0.0-win-x64.zip) | 65.1 MiB | GM patch builder only |
+| [SHA256SUMS.txt](https://github.com/famoh01/Test111/releases/download/v1.0.0/SHA256SUMS.txt) | 352 B | Hashes of the three archives above |
+
+Extract, then run `launcher\LcLauncher.exe` or `builder\LcPatchBuilder.exe`.
+
+**Verify before running** (compare against `SHA256SUMS.txt`):
+
+```powershell
+Get-FileHash .\LC-Launcher-Ecosystem-1.0.0-win-x64.zip -Algorithm SHA256
+```
+
+| Archive | SHA-256 |
+|---|---|
+| LC-Launcher-Ecosystem-1.0.0-win-x64.zip | `9830f36c97784295117d617041c94a675902963590b67c7e82f1f8226d3044ac` |
+| LcLauncher-1.0.0-win-x64.zip | `d78445c6f7402cd07ed970ea580ed27cd16098bae6be0789e4086c307cf9b1ba` |
+| LcPatchBuilder-1.0.0-win-x64.zip | `2492772203a6a4160ac33e1d2c729592fa6103c33fb98caeffe3b28a9fec1e2d` |
+
+The EXEs are **unsigned**, so Windows SmartScreen will warn on first launch. Both were
+self-checked on Windows Server 2022 as part of the build that produced these archives.
+
 ## Screenshots
 
 | | |
