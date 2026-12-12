@@ -13,16 +13,20 @@ jobs:
       - name: Show environment
         shell: pwsh
         run: |
-          $PSVersionTable | Out-String
-          dotnet --info | Out-String
-          echo "PROBE_OK"
-      - name: Try push back
+          "run_id=$env:GITHUB_RUN_ID" | Out-File -Encoding utf8 probe-result.txt
+          "--- dotnet --list-sdks ---" | Out-File -Append -Encoding utf8 probe-result.txt
+          dotnet --list-sdks | Out-File -Append -Encoding utf8 probe-result.txt
+          "--- dotnet --list-runtimes ---" | Out-File -Append -Encoding utf8 probe-result.txt
+          dotnet --list-runtimes | Out-File -Append -Encoding utf8 probe-result.txt
+          "--- os ---" | Out-File -Append -Encoding utf8 probe-result.txt
+          [System.Environment]::OSVersion.VersionString | Out-File -Append -Encoding utf8 probe-result.txt
+          "PROBE_OK"
+      - name: push back
         shell: pwsh
         run: |
           git config user.email "ci@example.invalid"
-          git config user.name "ci-probe"
-          "probe $(Get-Date -Format o)" | Out-File -Encoding utf8 probe-result.txt
+          git config user.name "LC Build Agent"
           git checkout -B ci-probe-artifacts
           git add probe-result.txt
-          git commit -m "probe artifact"
-          git push origin ci-probe-artifacts
+          git commit -m "chore: probe results [ci-skip]"
+          git push -f origin ci-probe-artifacts
