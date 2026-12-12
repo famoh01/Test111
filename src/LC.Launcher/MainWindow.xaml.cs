@@ -184,6 +184,12 @@ public partial class MainWindow : Window
         PagePlay.Visibility = tag == "play" ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
         PageActivity.Visibility = tag == "activity" ? Visibility.Visible : Visibility.Collapsed;
+        SectionLabel.Text = tag switch
+        {
+            "settings" => "GAME SETTINGS",
+            "activity" => "ACTIVITY LOG",
+            _ => "REALM"
+        };
         if (tag == "activity")
         {
             HistoryEmpty.Visibility = _vm.RecentHistory.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

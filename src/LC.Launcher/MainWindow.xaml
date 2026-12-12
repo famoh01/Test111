@@ -106,7 +106,9 @@
                 <!-- ── Breadcrumb / divider ────────────────────────────────────── -->
                 <Grid Grid.Row="1" Margin="0,0,0,14">
                     <controls:Ornament />
-                    <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Label}" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                    <!-- Section breadcrumb, not the product name: repeating {Binding Title} here put a
+                         second, smaller "LAST CHAOS" directly under the brand lock-up. -->
+                    <TextBlock x:Name="SectionLabel" Text="REALM" Style="{StaticResource Text.Label}" HorizontalAlignment="Left" VerticalAlignment="Bottom"
                                Background="#FF07080B" Padding="0,0,16,0" Margin="2,0,0,-1" />
                 </Grid>
 

@@ -175,26 +175,10 @@ public sealed class FantasyButton : Button
         innerPen.Freeze();
         dc.DrawRoundedRectangle(null, innerPen, new Rect(rect.X + 3.5, rect.Y + 3.5, rect.Width - 7, rect.Height - 7), 2, 2);
 
-        // Content (icon + text) is projected through ContentPresenter; render text if plain string.
-        var text = Content as string;
-        if (!string.IsNullOrEmpty(text))
-        {
-            var typeface = TryFindResource("Font.Display") as FontFamily ?? new FontFamily("Segoe UI");
-            var size = Math.Max(11, Math.Min(15, h * 0.32));
-            var ft = new FormattedText(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-                new Typeface(typeface, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), size,
-                new SolidColorBrush(textColor), VisualTreeHelper.GetDpi(this).PixelsPerDip)
-            {
-                TextAlignment = TextAlignment.Center,
-                MaxTextWidth = rect.Width - 16
-            };
-            dc.DrawText(ft, new Point(rect.X + (rect.Width - ft.Width) / 2, rect.Y + (rect.Height - ft.Height) / 2));
-        }
-        else
-        {
-            // Complex content (panels) — let the base class render it.
-            base.OnRender(dc);
-        }
+        // Content is drawn exclusively by the template's ContentPresenter. This method used to
+        // paint a second copy for string content, which is why every caption looked doubled and
+        // smeared ("STAAT GA*RE GAME"): two DrawText calls at slightly different metrics.
+        base.OnRender(dc);
     }
 
     private static Color Lighten(Color c, double amount) => Color.FromRgb(
