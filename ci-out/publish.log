@@ -1,0 +1,67 @@
+=== publish 2026-12-12T20:29:32.4977003+00:00 ===
+  Determining projects to restore...
+  Restored D:\a\Test111\Test111\src\LC.Launcher\LC.Launcher.csproj (in 377 ms).
+  Restored D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj (in 377 ms).
+  LC.Core -> D:\a\Test111\Test111\src\LC.Core\bin\Release\net10.0-windows\LC.Core.dll
+D:\a\Test111\Test111\src\LC.Launcher\App.xaml.cs(7,7): warning CS0105: The using directive for 'LC.Core.Services' appeared previously in this namespace [D:\a\Test111\Test111\src\LC.Launcher\LC.Launcher.csproj]
+  LC.Launcher -> D:\a\Test111\Test111\src\LC.Launcher\bin\Release\net10.0-windows\win-x64\LcLauncher.dll
+  LC.Launcher -> D:\a\Test111\Test111\publish\launcher\
+LAUNCHER_EXIT=0
+  Determining projects to restore...
+  Restored D:\a\Test111\Test111\src\LC.PatchBuilder\LC.PatchBuilder.csproj (in 356 ms).
+  1 of 2 projects are up-to-date for restore.
+  LC.Core -> D:\a\Test111\Test111\src\LC.Core\bin\Release\net10.0-windows\LC.Core.dll
+  LC.PatchBuilder -> D:\a\Test111\Test111\src\LC.PatchBuilder\bin\Release\net10.0-windows\win-x64\LcPatchBuilder.dll
+  LC.PatchBuilder -> D:\a\Test111\Test111\publish\builder\
+BUILDER_EXIT=0
+  Determining projects to restore...
+  Restored D:\a\Test111\Test111\tools\LC.SampleServer\LC.SampleServer.csproj (in 128 ms).
+  LC.SampleServer -> D:\a\Test111\Test111\tools\LC.SampleServer\bin\Release\net10.0-windows\win-x64\LcSampleServer.dll
+  LC.SampleServer -> D:\a\Test111\Test111\publish\sampleserver\
+SELF_CHECK_EXIT=0
+LC Launcher self-check — 2026-12-12 20:29:46Z
+Runtime: 10.0.15, OS: Microsoft Windows NT 10.0.26100.0, 64-bit: True
+Base directory: D:\a\Test111\Test111\publish\launcher\
+      update URL: http://localhost:8080/, game dir: D:\a\Test111\Test111\publish\launcher\game
+PASS  launcher.config.json loads
+PASS  embedded UI art loads
+PASS  embedded fonts decode
+PASS  data directory writable
+PASS  SHA-256 engine
+      2 files, 4109 bytes, root c723ca7edaf5…
+PASS  scan produces a manifest
+      1 volume(s), 8829 bytes packed, 0 deltas, diff=2
+PASS  pack builder emits a volume
+      applied 2 writes, 0 deletes
+PASS  patch applies and verifies
+PASS  game settings clamp + serialize
+SELF-CHECK RESULT: OK
+
+BUILDER_SELF_CHECK_EXIT=0
+LC Patch Builder self-check — 2026-12-12 20:29:47Z
+Runtime 10.0.15, OS Microsoft Windows NT 10.0.26100.0
+      volumes=1, diff=3, upload=C:\Users\runneradmin\AppData\Local\Temp\lc-builder-selfcheck-a42199ec\dist\1.0.0.0001\upload
+PASS  v1 release builds
+PASS  release.json is valid and hash-linked
+      added=1 modified=1 deleted=1
+PASS  v2 release diffs correctly
+PASS  unchanged tree produces an empty diff
+      package: 2 writes, 1 deletes, 1 deltas
+      applied 2 files; verify: missing=0 corrupt=0
+PASS  release applies onto a v1 client
+      delta entries: True
+PASS  delta artifacts are present for the big pack
+SELF-CHECK RESULT: OK
+SCREENS_EXIT=0
+BUILDER_SCREENS_EXIT=0
+
+Name                  Length
+----                  ------
+builder-changes.png   547642
+builder-release.png   748980
+builder-setup.png     603661
+launcher-activity.png 640058
+launcher-play.png     745563
+launcher-settings.png 639850
+
+

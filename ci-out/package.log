@@ -1,0 +1,43 @@
+=== package 2026-12-12T20:29:59.2377534+00:00 ===
+  Determining projects to restore...
+  Restored D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj (in 5.95 sec).
+  Restored D:\a\Test111\Test111\src\LC.Launcher\LC.Launcher.csproj (in 5.95 sec).
+  LC.Core -> D:\a\Test111\Test111\src\LC.Core\bin\Release\net10.0-windows\LC.Core.dll
+  LC.Launcher -> D:\a\Test111\Test111\src\LC.Launcher\bin\Release\net10.0-windows\win-x64\LcLauncher.dll
+  LC.Launcher -> D:\a\Test111\Test111\publish-selfcontained\launcher\
+PUBLISH_LAUNCHER_EXIT=0
+  Determining projects to restore...
+  Restored D:\a\Test111\Test111\src\LC.PatchBuilder\LC.PatchBuilder.csproj (in 360 ms).
+  1 of 2 projects are up-to-date for restore.
+  LC.Core -> D:\a\Test111\Test111\src\LC.Core\bin\Release\net10.0-windows\LC.Core.dll
+  LC.PatchBuilder -> D:\a\Test111\Test111\src\LC.PatchBuilder\bin\Release\net10.0-windows\win-x64\LcPatchBuilder.dll
+  LC.PatchBuilder -> D:\a\Test111\Test111\publish-selfcontained\builder\
+PUBLISH_BUILDER_EXIT=0
+  Determining projects to restore...
+  Restored D:\a\Test111\Test111\tools\LC.SampleServer\LC.SampleServer.csproj (in 263 ms).
+  LC.SampleServer -> D:\a\Test111\Test111\tools\LC.SampleServer\bin\Release\net10.0-windows\win-x64\LcSampleServer.dll
+  LC.SampleServer -> D:\a\Test111\Test111\publish-selfcontained\sampleserver\
+PUBLISH_SAMPLESERVER_EXIT=0
+PACKAGED_LAUNCHER_SELFCHECK_EXIT=0
+PACKAGED_BUILDER_SELFCHECK_EXIT=0
+SHA256SUMS_ENTRIES=693
+
+Name                                       Length
+----                                       ------
+LC-Launcher-Ecosystem-1.0.0-win-x64.zip 173543649
+LcLauncher-1.0.0-win-x64.zip             68248459
+LcPatchBuilder-1.0.0-win-x64.zip         68248817
+SHA256SUMS.txt                                352
+
+
+3a4d15ed881bd159a3acc5b1ace99094e689ce4011678e425214831c8fc1e24a  LC-Launcher-Ecosystem-1.0.0-win-x64.zip  173543649 bytes
+4712996894558ce44eb3f0fdff067b10fb9e58af4b2d31bd9cfbf934372a9d1e  LcLauncher-1.0.0-win-x64.zip  68248459 bytes
+8b230c0c85aaaa436e74ddac51f8d5b600e5724fd3552288449556f917818558  LcPatchBuilder-1.0.0-win-x64.zip  68248817 bytes
+REQUIRED_FILES_PRESENT=14
+PACKAGE_OK=173543649
+https://github.com/famoh01/Test111/releases/tag/v1.0.0
+RELEASE_CREATE_EXIT=0
+LC-Launcher-Ecosystem-1.0.0-win-x64.zip 173543649 https://github.com/famoh01/Test111/releases/download/v1.0.0/LC-Launcher-Ecosystem-1.0.0-win-x64.zip
+LcLauncher-1.0.0-win-x64.zip 68248459 https://github.com/famoh01/Test111/releases/download/v1.0.0/LcLauncher-1.0.0-win-x64.zip
+LcPatchBuilder-1.0.0-win-x64.zip 68248817 https://github.com/famoh01/Test111/releases/download/v1.0.0/LcPatchBuilder-1.0.0-win-x64.zip
+SHA256SUMS.txt 352 https://github.com/famoh01/Test111/releases/download/v1.0.0/SHA256SUMS.txt

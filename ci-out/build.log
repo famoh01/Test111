@@ -1,0 +1,66 @@
+=== dotnet 10.0.404 ===
+=== restore 2026-12-12T20:28:42.3903612+00:00 ===
+  Determining projects to restore...
+  Restored D:\a\Test111\Test111\tools\LC.SampleServer\LC.SampleServer.csproj (in 191 ms).
+  Restored D:\a\Test111\Test111\src\LC.PatchBuilder\LC.PatchBuilder.csproj (in 4.08 sec).
+  Restored D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj (in 4.08 sec).
+  Restored D:\a\Test111\Test111\src\LC.Launcher\LC.Launcher.csproj (in 4.08 sec).
+  Restored D:\a\Test111\Test111\tests\LC.Core.Tests\LC.Core.Tests.csproj (in 5.04 sec).
+RESTORE_EXIT=0
+=== build 2026-12-12T20:28:53.5808818+00:00 ===
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(32,47): warning CS0108: 'FantasyButton.IsPressedProperty' hides inherited member 'ButtonBase.IsPressedProperty'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(45,17): warning CS0108: 'FantasyButton.IsPressed' hides inherited member 'ButtonBase.IsPressed'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\PatchPackager.cs(98,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\UpdateService.cs(136,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\LauncherViewModel.cs(331,13): warning CS4014: Because this call is not awaited, execution of the current method continues before the call is completed. Consider applying the 'await' operator to the result of the call. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\WindowChromeButtons.cs(54,20): warning CS0169: The field 'ChromeButton._hoverAlpha' is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\FileScanner.cs(43,46): warning CS0414: The field 'FileScanner.PathComparison' is assigned but its value is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(32,47): warning CS0108: 'FantasyButton.IsPressedProperty' hides inherited member 'ButtonBase.IsPressedProperty'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(45,17): warning CS0108: 'FantasyButton.IsPressed' hides inherited member 'ButtonBase.IsPressed'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\UpdateService.cs(136,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\LauncherViewModel.cs(331,13): warning CS4014: Because this call is not awaited, execution of the current method continues before the call is completed. Consider applying the 'await' operator to the result of the call. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\PatchPackager.cs(98,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\WindowChromeButtons.cs(54,20): warning CS0169: The field 'ChromeButton._hoverAlpha' is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\FileScanner.cs(43,46): warning CS0414: The field 'FileScanner.PathComparison' is assigned but its value is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+  LC.Core -> D:\a\Test111\Test111\src\LC.Core\bin\Release\net10.0-windows\LC.Core.dll
+D:\a\Test111\Test111\src\LC.Launcher\App.xaml.cs(7,7): warning CS0105: The using directive for 'LC.Core.Services' appeared previously in this namespace [D:\a\Test111\Test111\src\LC.Launcher\LC.Launcher.csproj]
+  LC.Launcher -> D:\a\Test111\Test111\src\LC.Launcher\bin\Release\net10.0-windows\LcLauncher.dll
+  LC.PatchBuilder -> D:\a\Test111\Test111\src\LC.PatchBuilder\bin\Release\net10.0-windows\LcPatchBuilder.dll
+D:\a\Test111\Test111\tests\LC.Core.Tests\ScannerAndIntegrityTests.cs(33,37): warning CS8604: Possible null reference argument for parameter 'collection' in 'void Assert.Contains<string>(string expected, IEnumerable<string> collection)'. [D:\a\Test111\Test111\tests\LC.Core.Tests\LC.Core.Tests.csproj]
+D:\a\Test111\Test111\tests\LC.Core.Tests\ScannerAndIntegrityTests.cs(49,39): warning CS8604: Possible null reference argument for parameter 'collection' in 'void Assert.DoesNotContain<string>(string expected, IEnumerable<string> collection)'. [D:\a\Test111\Test111\tests\LC.Core.Tests\LC.Core.Tests.csproj]
+  LC.Core.Tests -> D:\a\Test111\Test111\tests\LC.Core.Tests\bin\Release\net10.0-windows\LC.Core.Tests.dll
+  LC.SampleServer -> D:\a\Test111\Test111\tools\LC.SampleServer\bin\Release\net10.0-windows\LcSampleServer.dll
+
+Build succeeded.
+
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(32,47): warning CS0108: 'FantasyButton.IsPressedProperty' hides inherited member 'ButtonBase.IsPressedProperty'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(45,17): warning CS0108: 'FantasyButton.IsPressed' hides inherited member 'ButtonBase.IsPressed'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\PatchPackager.cs(98,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\UpdateService.cs(136,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\LauncherViewModel.cs(331,13): warning CS4014: Because this call is not awaited, execution of the current method continues before the call is completed. Consider applying the 'await' operator to the result of the call. [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\WindowChromeButtons.cs(54,20): warning CS0169: The field 'ChromeButton._hoverAlpha' is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\FileScanner.cs(43,46): warning CS0414: The field 'FileScanner.PathComparison' is assigned but its value is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core_v10z1rvq_wpftmp.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(32,47): warning CS0108: 'FantasyButton.IsPressedProperty' hides inherited member 'ButtonBase.IsPressedProperty'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\FantasyButton.cs(45,17): warning CS0108: 'FantasyButton.IsPressed' hides inherited member 'ButtonBase.IsPressed'. Use the new keyword if hiding was intended. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\UpdateService.cs(136,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Services\LauncherViewModel.cs(331,13): warning CS4014: Because this call is not awaited, execution of the current method continues before the call is completed. Consider applying the 'await' operator to the result of the call. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\PatchPackager.cs(98,34): warning CS8602: Dereference of a possibly null reference. [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\UI\WindowChromeButtons.cs(54,20): warning CS0169: The field 'ChromeButton._hoverAlpha' is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Core\Patching\FileScanner.cs(43,46): warning CS0414: The field 'FileScanner.PathComparison' is assigned but its value is never used [D:\a\Test111\Test111\src\LC.Core\LC.Core.csproj]
+D:\a\Test111\Test111\src\LC.Launcher\App.xaml.cs(7,7): warning CS0105: The using directive for 'LC.Core.Services' appeared previously in this namespace [D:\a\Test111\Test111\src\LC.Launcher\LC.Launcher.csproj]
+D:\a\Test111\Test111\tests\LC.Core.Tests\ScannerAndIntegrityTests.cs(33,37): warning CS8604: Possible null reference argument for parameter 'collection' in 'void Assert.Contains<string>(string expected, IEnumerable<string> collection)'. [D:\a\Test111\Test111\tests\LC.Core.Tests\LC.Core.Tests.csproj]
+D:\a\Test111\Test111\tests\LC.Core.Tests\ScannerAndIntegrityTests.cs(49,39): warning CS8604: Possible null reference argument for parameter 'collection' in 'void Assert.DoesNotContain<string>(string expected, IEnumerable<string> collection)'. [D:\a\Test111\Test111\tests\LC.Core.Tests\LC.Core.Tests.csproj]
+    17 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:26.27
+BUILD_EXIT=0
+BUILD_SECONDS=26.6
+=== test 2026-12-12T20:29:20.6313886+00:00 ===
+Test run for D:\a\Test111\Test111\tests\LC.Core.Tests\bin\Release\net10.0-windows\LC.Core.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: D:\a\Test111\Test111\tests\LC.Core.Tests\TestResults\results.trx
+
+Passed!  - Failed:     0, Passed:   125, Skipped:     0, Total:   125, Duration: 8 s - LC.Core.Tests.dll (net10.0)
+TEST_EXIT=0
+TRX TOTAL=125 PASSED=125 FAILED=0 SKIPPED=0
