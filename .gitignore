@@ -23,7 +23,8 @@ publish/
 *.db
 *.db-wal
 *.db-shm
-launcher.config.json
+# NOTE: launcher.config.json IS tracked - it is the shipped template, not runtime state.
+# Only a GM's own builder project file is machine-specific.
 lc-builder.project.json
 .tmp/
 tmp/

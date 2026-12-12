@@ -1,0 +1,41 @@
+{
+  "title": "LAST CHAOS",
+  "subtitle": "2018",
+  "updateBaseUrl": "http://localhost:8080/",
+  "statusUrl": "http://localhost:8080/status.json",
+  "newsUrl": "http://localhost:8080/news.json",
+  "gameDirectory": "game",
+  "gameExecutable": "start.bin",
+  "clientExecutable": "LastChaos.exe",
+  "clientArguments": "-fullscreen",
+  "requireElevation": false,
+
+  "server": {
+    "name": "Iris",
+    "maxPlayers": 2000,
+    "displayedPlayers": 2000
+  },
+
+  "network": {
+    "requestTimeoutSeconds": 30,
+    "maxRetries": 3,
+    "parallelDownloads": 4,
+    "bandwidthLimitKbps": null,
+    "useSystemProxy": true,
+    "userAgent": "LcLauncher/1.0 (Windows)",
+    "allowInsecureHttp": true
+  },
+
+  "integrity": {
+    "verifyOnStartup": "sampled",
+    "autoRepair": true
+  },
+
+  "update": {
+    "autoUpdate": true,
+    "verifyDownloads": true,
+    "deletePacksAfterInstall": true,
+    "downloadDirectory": "download-cache",
+    "checkIntervalSeconds": 300
+  }
+}
