@@ -125,6 +125,96 @@ jobs:
           }
           if (Test-Path screenshots) { Get-ChildItem screenshots | Select-Object Name, Length | Format-Table -AutoSize | Out-String | Out-File -Append -Encoding utf8 $log }
 
+      - name: Package release
+        timeout-minutes: 20
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $log = "ci-out/package.log"
+          $version = "1.0.0"
+          $pkgName = "LC-Launcher-Ecosystem-$version"
+          $stage = "package/$pkgName"
+          "=== package $(Get-Date -Format o) ===" | Out-File -Encoding utf8 $log
+          New-Item -ItemType Directory -Force -Path "release", $stage | Out-Null
+
+          # Self-contained: the player/GM machine must NOT need the .NET runtime installed.
+          # Framework-dependent output would fail on a clean Windows 10/11 box (requirement 5).
+          foreach ($app in @(
+              @{ Name = "launcher"; Proj = "src/LC.Launcher/LC.Launcher.csproj" },
+              @{ Name = "builder";  Proj = "src/LC.PatchBuilder/LC.PatchBuilder.csproj" },
+              @{ Name = "sampleserver"; Proj = "tools/LC.SampleServer/LC.SampleServer.csproj" })) {
+            dotnet publish $app.Proj -c Release -r win-x64 --self-contained true `
+              -p:PublishSingleFile=false -p:PublishTrimmed=false -p:DebugType=none `
+              --disable-build-servers -p:UseSharedCompilation=false `
+              -o "publish-selfcontained/$($app.Name)" 2>&1 | Out-File -Append -Encoding utf8 $log
+            "PUBLISH_$($app.Name.ToUpper())_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
+            if ($LASTEXITCODE -ne 0) { throw "self-contained publish failed for $($app.Name)" }
+          }
+
+          # Stage the deliverable.
+          Copy-Item "publish-selfcontained/launcher"     "$stage/launcher"     -Recurse -Force
+          Copy-Item "publish-selfcontained/builder"      "$stage/builder"      -Recurse -Force
+          Copy-Item "publish-selfcontained/sampleserver" "$stage/sampleserver" -Recurse -Force
+          Copy-Item README.md, BUILDING.md, LICENSE "$stage/" -Force
+
+          # The self-contained copy must still self-check - proves the packaged EXE actually runs.
+          $p = Start-Process -FilePath "$stage/launcher/LcLauncher.exe" -ArgumentList "--self-check" -PassThru -Wait -WorkingDirectory "$stage/launcher"
+          "PACKAGED_LAUNCHER_SELFCHECK_EXIT=$($p.ExitCode)" | Out-File -Append -Encoding utf8 $log
+          if ($p.ExitCode -ne 0) { throw "packaged launcher self-check failed" }
+          $p = Start-Process -FilePath "$stage/builder/LcPatchBuilder.exe" -ArgumentList "--self-check" -PassThru -Wait -WorkingDirectory "$stage/builder"
+          "PACKAGED_BUILDER_SELFCHECK_EXIT=$($p.ExitCode)" | Out-File -Append -Encoding utf8 $log
+          if ($p.ExitCode -ne 0) { throw "packaged builder self-check failed" }
+
+          # Drop artefacts the self-check leaves behind; they are not part of the deliverable.
+          Remove-Item "$stage/*/selfcheck-result.txt","$stage/*/builder-selfcheck-result.txt" -Force -ErrorAction SilentlyContinue
+          Remove-Item "$stage/*/data" -Recurse -Force -ErrorAction SilentlyContinue
+
+          # SHA-256 of every file inside the package, sorted, relative paths.
+          Push-Location $stage
+          Get-ChildItem -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            $rel = [System.IO.Path]::GetRelativePath($PWD.Path, $_.FullName) -replace '\\','/'
+            "$h  $rel"
+          } | Set-Content -Encoding ascii "$stage/SHA256SUMS.txt"
+          Pop-Location
+          "SHA256SUMS_ENTRIES=$((Get-Content "$stage/SHA256SUMS.txt").Count)" | Out-File -Append -Encoding utf8 $log
+
+          # One zip for the whole ecosystem, plus standalone zips per app for convenience.
+          $zip = "release/$pkgName-win-x64.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
+          foreach ($app in @(@{ N = "launcher"; E = "LcLauncher" }, @{ N = "builder"; E = "LcPatchBuilder" })) {
+            $az = "release/$($app.E)-$version-win-x64.zip"
+            if (Test-Path $az) { Remove-Item $az -Force }
+            Compress-Archive -Path "$stage/$($app.N)/*" -DestinationPath $az -CompressionLevel Optimal
+          }
+
+          # Hashes of the downloadable archives themselves.
+          Get-ChildItem release -Filter *.zip | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)  $($_.Length) bytes"
+          } | Set-Content -Encoding ascii "release/SHA256SUMS.txt"
+
+          Get-ChildItem release | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200 | Out-File -Append -Encoding utf8 $log
+          Get-Content release/SHA256SUMS.txt | Out-File -Append -Encoding utf8 $log
+
+          # Refuse to ship an empty or absurd package.
+          $zipInfo = Get-Item $zip
+          if ($zipInfo.Length -lt 30MB) { throw "release zip is suspiciously small ($($zipInfo.Length) bytes) - self-contained publish probably failed" }
+          "PACKAGE_OK=$($zipInfo.Length)" | Out-File -Append -Encoding utf8 $log
+
+      - name: Upload release artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LC-Launcher-Ecosystem-${{ github.run_number }}
+          path: |
+            release/*.zip
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true
+
       - name: Commit evidence
         if: always()
         timeout-minutes: 5
@@ -138,6 +228,15 @@ jobs:
           if (Test-Path publish) {
             Get-ChildItem publish -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200 | Out-File -Append -Encoding utf8 ci-out/evidence.txt
           } else { "NO_PUBLISH_DIR" | Out-File -Append -Encoding utf8 ci-out/evidence.txt }
+          # Release artefacts: the downloadable archives and their SHA-256 hashes.
+          if (Test-Path release) {
+            Get-ChildItem release | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200 | Out-File -Append -Encoding utf8 ci-out/evidence.txt
+            if (Test-Path release/SHA256SUMS.txt) { Get-Content release/SHA256SUMS.txt | Out-File -Append -Encoding utf8 ci-out/evidence.txt }
+          } else { "NO_RELEASE_DIR" | Out-File -Append -Encoding utf8 ci-out/evidence.txt }
+          # Contents of the package, so the delivered file list is auditable without downloading.
+          if (Test-Path "package") {
+            Get-ChildItem package -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200 | Out-File -Append -Encoding utf8 ci-out/evidence.txt
+          }
           git config user.email "ci@example.invalid"
           git config user.name "LC Build Agent"
           git checkout -B ci-status
