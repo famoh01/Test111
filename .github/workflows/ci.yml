@@ -120,10 +120,18 @@ jobs:
         timeout-minutes: 5
         shell: pwsh
         run: |
-          if (Test-Path screenshots) { Copy-Item screenshots docs/ -Recurse -Force -ErrorAction SilentlyContinue }
+          New-Item -ItemType Directory -Force -Path ci-out | Out-Null
+          "=== evidence $(Get-Date -Format o) ===" | Out-File -Encoding utf8 ci-out/evidence.txt
+          if (Test-Path screenshots) {
+            Get-ChildItem screenshots | Select-Object Name, Length | Format-Table -AutoSize | Out-String | Out-File -Append -Encoding utf8 ci-out/evidence.txt
+          } else { "NO_SCREENSHOTS_DIR" | Out-File -Append -Encoding utf8 ci-out/evidence.txt }
+          if (Test-Path publish) {
+            Get-ChildItem publish -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200 | Out-File -Append -Encoding utf8 ci-out/evidence.txt
+          } else { "NO_PUBLISH_DIR" | Out-File -Append -Encoding utf8 ci-out/evidence.txt }
           git config user.email "ci@example.invalid"
           git config user.name "LC Build Agent"
           git checkout -B ci-status
-          git add -f ci-out docs/screenshots
-          git commit -m "chore(ci): evidence [skip ci]" 2>&1 | Out-Null
+          git add -f ci-out
+          if (Test-Path screenshots) { git add -f screenshots }
+          git commit -m "chore(ci): evidence [skip ci]"
           git push -f origin ci-status
