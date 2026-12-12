@@ -64,7 +64,7 @@ internal static class ScrollFreeScreens
             };
             foreach (var (kind, path, size) in sample)
             {
-                rows.Add(new MainWindow.ChangeRow { Kind = kind, Path = path, Size = size, Hash = "9f2c7b6a41d08e5c3b1a9f0e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a" });
+                rows.Add(new ChangeRow { Kind = kind, Path = path, Size = size, Hash = "9f2c7b6a41d08e5c3b1a9f0e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a" });
             }
             if (window.FindName("AddedCount") is TextBlock added) added.Text = "+2 added";
             if (window.FindName("ModifiedCountText") is TextBlock modified) modified.Text = "~5 modified";

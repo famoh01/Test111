@@ -241,29 +241,16 @@
                         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,14,0,0" Background="#E60A0D12">
                             <Grid>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="30" />
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
-                                <Grid Grid.Row="0" Background="#1AFFFFFF">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="90" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="120" />
-                                        <ColumnDefinition Width="140" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="CHANGE" Style="{StaticResource GridHeader}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="PATH" Style="{StaticResource GridHeader}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Text="SIZE" Style="{StaticResource GridHeader}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="3" Text="SHA-256" Style="{StaticResource GridHeader}" VerticalAlignment="Center" />
-                                </Grid>
-                                <ListView x:Name="ChangesList" Grid.Row="1" Style="{StaticResource ListView.Dark}"
+                                <ListView x:Name="ChangesList" Grid.Row="0" Style="{StaticResource ListView.Dark}"
                                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                           VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                                     <ListView.ItemContainerStyle>
                                         <Style TargetType="ListViewItem">
                                             <Setter Property="Background" Value="Transparent" />
                                             <Setter Property="BorderThickness" Value="0" />
-                                            <Setter Property="Height" Value="26" />
+                                            <Setter Property="Height" Value="28" />
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="ListViewItem">
@@ -295,7 +282,7 @@
                                                     </DataTemplate>
                                                 </GridViewColumn.CellTemplate>
                                             </GridViewColumn>
-                                            <GridViewColumn Width="380" Header="PATH">
+                                            <GridViewColumn Width="440" Header="PATH">
                                                 <GridViewColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <TextBlock Text="{Binding Path}" Style="{StaticResource GridCell}" ToolTip="{Binding Path}" />
@@ -319,7 +306,7 @@
                                         </GridView>
                                     </ListView.View>
                                 </ListView>
-                                <TextBlock x:Name="ChangesEmpty" Grid.Row="1" Text="No changes scanned yet — open SETUP and press Scan."
+                                <TextBlock x:Name="ChangesEmpty" Grid.Row="0" Text="No changes scanned yet — open SETUP and press Scan."
                                            Style="{StaticResource Text.Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Margin="0,40,0,0" IsHitTestVisible="False" />
                             </Grid>

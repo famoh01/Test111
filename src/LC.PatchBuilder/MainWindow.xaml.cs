@@ -462,35 +462,7 @@ public partial class MainWindow : Window
     private void Cancel_Click(object sender, RoutedEventArgs e) => _cts?.Cancel();
 
     // ── Row models ─────────────────────────────────────────────────────────────────
-    public sealed class ChangeRow
-    {
-        public ChangeKind Kind { get; init; }
-        public string Path { get; init; } = string.Empty;
-        public long Size { get; init; }
-        public string Hash { get; init; } = string.Empty;
 
-        public string KindLabel => Kind switch
-        {
-            ChangeKind.Added => "ADDED",
-            ChangeKind.Modified => "MODIFIED",
-            _ => "DELETED"
-        };
-
-        public Brush KindBrush => Kind switch
-        {
-            ChangeKind.Added => new SolidColorBrush(Color.FromRgb(111, 191, 91)),
-            ChangeKind.Modified => new SolidColorBrush(Color.FromRgb(232, 204, 132)),
-            _ => new SolidColorBrush(Color.FromRgb(196, 92, 70))
-        };
-
-        public string SizeText => Util.FormatBytes(Size);
-        public string HashPrefix => Hash.Length >= 16 ? Hash[..16] + "…" : Hash;
-
-        private static class Util
-        {
-            public static string FormatBytes(long bytes) => PathUtil.FormatBytes(bytes);
-        }
-    }
 
     public sealed class VolumeRow
     {
@@ -499,5 +471,36 @@ public partial class MainWindow : Window
         public string Hash { get; init; } = string.Empty;
         public string SizeText => PathUtil.FormatBytes(Size);
         public string HashPrefix => Hash.Length >= 16 ? Hash[..16] + "…" : Hash;
+    }
+}
+
+/// <summary>One row in the CHANGES grid. Top-level (not nested) so WPF can bind it by name.</summary>
+public sealed class ChangeRow
+{
+    public ChangeKind Kind { get; init; }
+    public string Path { get; init; } = string.Empty;
+    public long Size { get; init; }
+    public string Hash { get; init; } = string.Empty;
+
+    public string KindLabel => Kind switch
+    {
+        ChangeKind.Added => "ADDED",
+        ChangeKind.Modified => "MODIFIED",
+        _ => "DELETED"
+    };
+
+    public Brush KindBrush => Kind switch
+    {
+        ChangeKind.Added => new SolidColorBrush(Color.FromRgb(111, 191, 91)),
+        ChangeKind.Modified => new SolidColorBrush(Color.FromRgb(232, 204, 132)),
+        _ => new SolidColorBrush(Color.FromRgb(196, 92, 70))
+    };
+
+    public string SizeText => Util.FormatBytes(Size);
+    public string HashPrefix => Hash.Length >= 16 ? Hash[..16] + "…" : Hash;
+
+    private static class Util
+    {
+        public static string FormatBytes(long bytes) => PathUtil.FormatBytes(bytes);
     }
 }
