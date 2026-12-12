@@ -12,34 +12,54 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  MSBUILDDISABLENODEREUSE: 1
   CI: true
 
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
 
-      - name: Build and test
+      - name: Restore
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ci-out | Out-Null
+          $log = "ci-out/build.log"
+          "=== dotnet $(dotnet --version) ===" | Out-File -Encoding utf8 $log
+          "=== restore $(Get-Date -Format o) ===" | Out-File -Append -Encoding utf8 $log
+          dotnet restore LC.Launcher.slnx --disable-build-servers 2>&1 | Out-File -Append -Encoding utf8 $log
+          "RESTORE_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
+
+      - name: Build
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          $log = "ci-out/build.log"
+          "=== build $(Get-Date -Format o) ===" | Out-File -Append -Encoding utf8 $log
+          $t0 = Get-Date
+          dotnet build LC.Launcher.slnx -c Release --no-restore --disable-build-servers -p:UseSharedCompilation=false -m:1 -v minimal 2>&1 | Out-File -Append -Encoding utf8 $log
+          "BUILD_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
+          "BUILD_SECONDS=$([math]::Round(((Get-Date)-$t0).TotalSeconds,1))" | Out-File -Append -Encoding utf8 $log
+
+      - name: Test
+        timeout-minutes: 20
         shell: pwsh
         continue-on-error: true
         run: |
-          $t0 = Get-Date
-          New-Item -ItemType Directory -Force -Path ci-out | Out-Null
           $log = "ci-out/build.log"
-          "STARTED=$($t0.ToString('o'))" | Out-File -Encoding utf8 $log
-          "=== dotnet ===" | Out-File -Encoding utf8 $log
-          dotnet --version 2>&1 | Out-File -Append -Encoding utf8 $log
-          "=== restore ===" | Out-File -Append -Encoding utf8 $log
-          dotnet restore LC.Launcher.slnx 2>&1 | Out-File -Append -Encoding utf8 $log
-          "RESTORE_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
-          "=== build ===" | Out-File -Append -Encoding utf8 $log
-          dotnet build LC.Launcher.slnx -c Release --no-restore -v minimal 2>&1 | Out-File -Append -Encoding utf8 $log
-          "BUILD_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
-          "BUILD_SECONDS=$([math]::Round(((Get-Date)-$t0).TotalSeconds,1))" | Out-File -Append -Encoding utf8 $log
-          "=== test ===" | Out-File -Append -Encoding utf8 $log
-          dotnet test tests/LC.Core.Tests/LC.Core.Tests.csproj -c Release --no-build --logger "trx;LogFileName=results.trx" 2>&1 | Out-File -Append -Encoding utf8 $log
+          "=== test $(Get-Date -Format o) ===" | Out-File -Append -Encoding utf8 $log
+          dotnet test tests/LC.Core.Tests/LC.Core.Tests.csproj -c Release --no-build --disable-build-servers --logger "trx;LogFileName=results.trx" -- xunit.parallelizeTestCollections=false 2>&1 | Out-File -Append -Encoding utf8 $log
           "TEST_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
+
+      - name: Summarise test results
+        if: always()
+        shell: pwsh
+        run: |
+          $log = "ci-out/build.log"
           if (Test-Path "tests/LC.Core.Tests/TestResults") {
             Get-ChildItem -Recurse tests/LC.Core.Tests/TestResults -Filter *.trx | ForEach-Object {
               [xml]$x = Get-Content $_.FullName
@@ -53,34 +73,57 @@ jobs:
                 }
               }
             }
-          }
-          Get-Content $log | Select-String -Pattern "error CS|error MSB|TRX |---- " | Select-Object -First 100
+          } else { "NO_TRX" | Out-File -Append -Encoding utf8 $log }
 
       - name: Publish + smoke test
+        timeout-minutes: 15
         shell: pwsh
         continue-on-error: true
         run: |
           $log = "ci-out/publish.log"
-          dotnet publish src/LC.Launcher/LC.Launcher.csproj -c Release -r win-x64 --self-contained false -o publish/launcher 2>&1 | Out-File -Append -Encoding utf8 $log
+          "=== publish $(Get-Date -Format o) ===" | Out-File -Encoding utf8 $log
+          dotnet publish src/LC.Launcher/LC.Launcher.csproj -c Release -r win-x64 --self-contained false --disable-build-servers -p:UseSharedCompilation=false -o publish/launcher 2>&1 | Out-File -Append -Encoding utf8 $log
           "LAUNCHER_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
-          dotnet publish src/LC.PatchBuilder/LC.PatchBuilder.csproj -c Release -r win-x64 --self-contained false -o publish/builder 2>&1 | Out-File -Append -Encoding utf8 $log
+          dotnet publish src/LC.PatchBuilder/LC.PatchBuilder.csproj -c Release -r win-x64 --self-contained false --disable-build-servers -p:UseSharedCompilation=false -o publish/builder 2>&1 | Out-File -Append -Encoding utf8 $log
           "BUILDER_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
-          dotnet publish tools/LC.SampleServer/LC.SampleServer.csproj -c Release -r win-x64 --self-contained false -o publish/sampleserver 2>&1 | Out-File -Append -Encoding utf8 $log
+          dotnet publish tools/LC.SampleServer/LC.SampleServer.csproj -c Release -r win-x64 --self-contained false --disable-build-servers -o publish/sampleserver 2>&1 | Out-File -Append -Encoding utf8 $log
           if (Test-Path publish/launcher/LcLauncher.exe) {
             $p = Start-Process -FilePath "publish/launcher/LcLauncher.exe" -ArgumentList "--self-check" -PassThru -Wait
             "SELF_CHECK_EXIT=$($p.ExitCode)" | Out-File -Append -Encoding utf8 $log
             if (Test-Path publish/launcher/selfcheck-result.txt) { Get-Content publish/launcher/selfcheck-result.txt | Out-File -Append -Encoding utf8 $log }
           } else { "LAUNCHER_EXE_MISSING" | Out-File -Append -Encoding utf8 $log }
+          if (Test-Path publish/builder/LcPatchBuilder.exe) {
+            $p = Start-Process -FilePath "publish/builder/LcPatchBuilder.exe" -ArgumentList "--self-check" -PassThru -Wait
+            "BUILDER_SELF_CHECK_EXIT=$($p.ExitCode)" | Out-File -Append -Encoding utf8 $log
+            if (Test-Path publish/builder/builder-selfcheck-result.txt) { Get-Content publish/builder/builder-selfcheck-result.txt | Out-File -Append -Encoding utf8 $log }
+          }
+
+      - name: Render screenshots
+        timeout-minutes: 10
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $log = "ci-out/publish.log"
+          if (Test-Path publish/launcher/LcLauncher.exe) {
+            $p = Start-Process -FilePath "publish/launcher/LcLauncher.exe" -ArgumentList "--render-screens","$env:GITHUB_WORKSPACE/screenshots" -PassThru -Wait
+            "SCREENS_EXIT=$($p.ExitCode)" | Out-File -Append -Encoding utf8 $log
+          }
+          if (Test-Path publish/builder/LcPatchBuilder.exe) {
+            $p = Start-Process -FilePath "publish/builder/LcPatchBuilder.exe" -ArgumentList "--render-screens","$env:GITHUB_WORKSPACE/screenshots" -PassThru -Wait
+            "BUILDER_SCREENS_EXIT=$($p.ExitCode)" | Out-File -Append -Encoding utf8 $log
+          }
+          if (Test-Path screenshots) { Get-ChildItem screenshots | Select-Object Name, Length | Format-Table -AutoSize | Out-String | Out-File -Append -Encoding utf8 $log }
 
       - name: Commit evidence
         if: always()
+        timeout-minutes: 5
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path ci-out | Out-Null
-          if (Test-Path screenshots) { Copy-Item screenshots ci-out/ -Recurse -Force }
+          if (Test-Path screenshots) { Copy-Item screenshots docs/ -Recurse -Force -ErrorAction SilentlyContinue }
           git config user.email "ci@example.invalid"
           git config user.name "LC Build Agent"
+          git fetch origin ci-status 2>$null
           git checkout -B ci-status
-          git add -f ci-out
+          git add -f ci-out docs/screenshots
           git commit -m "chore(ci): evidence [skip ci]"
           if ($LASTEXITCODE -eq 0) { git push -f origin ci-status }
