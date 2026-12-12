@@ -50,6 +50,36 @@
         </Setter>
     </Style>
 
+    <!-- Input.Password was referenced by the launcher but never defined, so the field fell back to
+         the stock Aero template: light chrome on a dark panel with no visible mask at all. -->
+    <Style x:Key="Input.Password" TargetType="PasswordBox">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Ui}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Parchment}" />
+        <Setter Property="CaretBrush" Value="{StaticResource Brush.GoldBright}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource Brush.GoldDim}" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border x:Name="Bd" Background="{StaticResource Brush.Trench}" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="1" CornerRadius="2">
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Gold}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="Input.Multiline" TargetType="TextBox" BasedOn="{StaticResource Input.Text}">
         <Setter Property="Height" Value="Auto" />
         <Setter Property="MinHeight" Value="80" />

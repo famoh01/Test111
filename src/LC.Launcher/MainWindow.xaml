@@ -201,7 +201,9 @@
                                     </StackPanel>
                                     <controls:Ornament Margin="0,9,0,12" HorizontalAlignment="Left" Width="320" />
                                     <StackPanel Orientation="Horizontal">
-                                        <controls:FantasyButton x:Name="BtnPlay" Content="START GAME" Kind="Primary" Width="196" Height="54" Click="Play_Click" FontSize="36" />
+                                        <!-- FontSize is inherited by the ContentPresenter, so 36 overflowed a 196px-wide caption and
+                                             "START GAME" rendered clipped on both sides. -->
+                                        <controls:FantasyButton x:Name="BtnPlay" Content="START GAME" Kind="Primary" Width="196" Height="54" Click="Play_Click" FontSize="19" />
                                         <controls:FantasyButton x:Name="BtnRepair" Content="Repair" Kind="Secondary" Width="116" Height="44" Margin="12,0,0,0" Click="Repair_Click" VerticalAlignment="Center" />
                                         <controls:FantasyButton x:Name="BtnVerify" Content="Verify" Kind="Ghost" Width="96" Height="38" Margin="10,0,0,0" Click="Verify_Click" VerticalAlignment="Center" />
                                     </StackPanel>

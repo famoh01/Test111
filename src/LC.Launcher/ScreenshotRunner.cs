@@ -53,6 +53,14 @@ internal static class ScreenshotRunner
         window.Show();
         Pump(app, 1500);
 
+        // Fill the account field with a plausible name so the screenshot shows the *rendered* input
+        // state (this is what caught the double-padding bug that made every field look empty).
+        if (window.FindName("AccountBox") is System.Windows.Controls.TextBox accountBox)
+            accountBox.Text = "KaelenDrake";
+        if (window.FindName("PasswordBox") is System.Windows.Controls.PasswordBox passwordBox)
+            passwordBox.Password = "hunter2";
+        Pump(app, 250);
+
         RenderPage(window, Path.Combine(outDir, "launcher-play.png"), 1120, 660, app);
 
         if (window.FindName("TabSettings") is RadioButton settingsTab)
