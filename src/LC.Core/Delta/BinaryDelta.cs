@@ -42,12 +42,14 @@ public static class BinaryDelta
     {
         var sourceIndex = BuildSourceIndex(source, blockSize, ct);
         var targetLength = target.Length;
-        var output = new MemoryStream();
-        var header = new byte[16];
+        var header = new byte[12];
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(0), Magic);
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(4), (uint)targetLength);
-        var outputBytes = 0;
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(8), (uint)blockSize);
+        // NOTE: the MemoryStream is deliberately not wrapped in `using`; it must stay alive until
+        // ToArray() has run. Disposing a stream does not remove already-buffered bytes, but writing
+        // afterwards throws, which is exactly the class of bug this comment exists to prevent.
+        var output = new MemoryStream();
         output.Write(header, 0, 12);
 
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -78,13 +80,11 @@ public static class BinaryDelta
                     BinaryPrimitives.WriteInt32LittleEndian(op[9..], read);
                     output.Write(op);
                     copiedBytes += read;
-                    outputBytes += read;
                 }
                 else
                 {
                     literal.Write(buffer, 0, read);
                     literalBytes += read;
-                    outputBytes += read;
                 }
                 offset += read;
             }
