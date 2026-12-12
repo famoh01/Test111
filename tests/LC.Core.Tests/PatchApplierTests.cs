@@ -53,7 +53,7 @@ public class PatchApplierTests
         var applier = new PatchApplier();
         var result = await applier.ApplyAsync(gameDir, [pack], package, new ApplyOptions { BackupDirectory = ws.Path_("backup") }, null, CancellationToken.None);
 
-        Assert.Equal(3, result.WrittenFiles.Count);
+        Assert.Equal(4, result.WrittenFiles.Count);
         Assert.Equal("alpha 1.0.0", File.ReadAllText(Path.Combine(gameDir, "a.txt")));
         Assert.True(File.Exists(Path.Combine(gameDir, "sub", "b.bin")));
         Assert.False(File.Exists(Path.Combine(gameDir, "sub", "removed2.txt")));

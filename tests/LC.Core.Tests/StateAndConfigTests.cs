@@ -199,8 +199,10 @@ public class StateAndConfigTests
     }
 
     [Theory]
-    [InlineData("1.0.0", "1.0.1", true)]
-    [InlineData("2018.11.03", "2018.11.02", false)]
+    [InlineData("1.0.1", "1.0.0", true)]
+    [InlineData("1.0.0", "1.0.1", false)]
+    [InlineData("2018.11.03", "2018.11.02", true)]
+    [InlineData("2018.11.02", "2018.11.03", false)]
     [InlineData("v2.0", "1.9.9", true)]
     [InlineData("1.0", "1.0.0", false)]
     public void VersionUtil_ComparesNumerically(string candidate, string current, bool expected)
