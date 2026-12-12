@@ -93,6 +93,13 @@ public sealed class DownloadManager : IDisposable
                 throw new IOException("Stale partial file; restarting download from zero.");
             }
 
+            // Map transport-level status codes to the error type the UI understands. Letting a raw
+            // HttpRequestException escape would surface "Response status code does not indicate
+            // success" to the player and skip the retry/repair paths that look for DownloadException.
+            if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+                throw new DownloadException($"{name}: server returned {(int)response.StatusCode} {response.ReasonPhrase} for {url}. The release is incomplete on the patch server.");
+            if ((int)response.StatusCode >= 500)
+                throw new HttpRequestException($"{name}: server error {(int)response.StatusCode}.", null, response.StatusCode);
             response.EnsureSuccessStatusCode();
 
             if (response.StatusCode == HttpStatusCode.OK) already = 0; // server ignored Range
