@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>LC.Launcher</RootNamespace>
     <AssemblyName>LcLauncher</AssemblyName>
@@ -9,19 +10,22 @@
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <AssemblyTitle>LC Launcher</AssemblyTitle>
     <Description>Last Chaos 2018 game launcher</Description>
+    <StartupObject>LC.Launcher.Program</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\LC.Core\LC.Core.csproj" />
   </ItemGroup>
 
+  <!-- Art and fonts ship as WPF resources so pack:// URIs resolve for images and fonts. -->
   <ItemGroup>
-    <EmbeddedResource Include="Resources\background.png" LogicalName="LC.Launcher.background.png" />
-    <EmbeddedResource Include="Resources\crest.png" LogicalName="LC.Launcher.crest.png" />
-    <EmbeddedResource Include="Resources\Fonts\CinzelDecorative-Regular.ttf" LogicalName="LC.Launcher.Fonts.CinzelDecorative-Regular.ttf" />
-    <EmbeddedResource Include="Resources\Fonts\CinzelDecorative-Bold.ttf" LogicalName="LC.Launcher.Fonts.CinzelDecorative-Bold.ttf" />
-    <EmbeddedResource Include="Resources\Fonts\Almendra-Regular.ttf" LogicalName="LC.Launcher.Fonts.Almendra-Regular.ttf" />
-    <EmbeddedResource Include="Resources\Fonts\Almendra-Bold.ttf" LogicalName="LC.Launcher.Fonts.Almendra-Bold.ttf" />
+    <Resource Include="Resources\background.png" />
+    <Resource Include="Resources\crest.png" />
+    <Resource Include="Resources\Fonts\CinzelDecorative-Regular.ttf" />
+    <Resource Include="Resources\Fonts\CinzelDecorative-Bold.ttf" />
+    <Resource Include="Resources\Fonts\Almendra-Regular.ttf" />
+    <Resource Include="Resources\Fonts\Almendra-Bold.ttf" />
+    <Resource Include="Resources\Fonts\OFL.txt" />
   </ItemGroup>
 
   <ItemGroup>

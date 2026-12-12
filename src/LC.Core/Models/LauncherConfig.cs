@@ -58,6 +58,9 @@ public sealed class LauncherConfig
     [JsonPropertyName("requireElevation")]
     public bool RequireElevation { get; set; }
 
+    [JsonPropertyName("server")]
+    public ServerOptions Server { get; set; } = new();
+
     [JsonPropertyName("network")]
     public NetworkOptions Network { get; set; } = new();
 
@@ -98,6 +101,7 @@ public sealed class LauncherConfig
             : AppContext.BaseDirectory;
 
         GameDirectory = ResolvePath(baseDir, GameDirectory);
+        Server ??= new ServerOptions();
         Network ??= new NetworkOptions();
         Integrity ??= new IntegrityOptions();
         Update ??= new UpdateOptions();
@@ -116,6 +120,28 @@ public sealed class LauncherConfig
     }
 
     public string ResolveUpdateUrl(string relative) => new Uri(new Uri(UpdateBaseUrl.EndsWith('/') ? UpdateBaseUrl : UpdateBaseUrl + "/"), relative).ToString();
+}
+
+public sealed class ServerOptions
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "Iris";
+
+    /// <summary>Optional TCP endpoint probed when the HTTP status endpoint is unavailable.</summary>
+    [JsonPropertyName("tcpHost")]
+    public string? TcpHost { get; set; }
+
+    [JsonPropertyName("tcpPort")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? TcpPort { get; set; }
+
+    /// <summary>Players shown when the status endpoint does not report a live count.</summary>
+    [JsonPropertyName("displayedPlayers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? DisplayedPlayers { get; set; }
+
+    [JsonPropertyName("maxPlayers")]
+    public int MaxPlayers { get; set; } = 2000;
 }
 
 public sealed class NetworkOptions
