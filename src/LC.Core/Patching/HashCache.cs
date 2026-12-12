@@ -27,9 +27,13 @@ public sealed class HashCache
     {
         lock (_gate)
         {
+            // Compare the serialized timestamp exactly. A tolerance window (this used to be 2 s)
+            // silently treats a file edited within seconds of the cached scan as unchanged, which
+            // drops real changes from a release. FAT32's even-second granularity is handled by the
+            // serialized format itself, not by guessing here.
             if (_entries.TryGetValue(Normalize(relativePath), out var e) &&
                 e.Size == size &&
-                Math.Abs((e.ModifiedUtc - lastWriteUtc).TotalSeconds) < 2.0 &&
+                e.ModifiedUtc == Truncate(lastWriteUtc) &&
                 HashUtil.IsHexSha256(e.Sha256))
             {
                 hash = e.Sha256;
@@ -44,7 +48,15 @@ public sealed class HashCache
     {
         lock (_gate)
         {
-            _entries[Normalize(relativePath)] = new CacheEntry { Size = size, ModifiedUtc = lastWriteUtc, Sha256 = hash };
+            _entries[Normalize(relativePath)] = new CacheEntry
+            {
+                Size = size,
+                // Truncate to whole milliseconds: JSON round-trips DateTime at that precision, so
+                // storing raw ticks would produce a value that never equals the value re-read from
+                // disk a moment later and defeat the cache entirely.
+                ModifiedUtc = Truncate(lastWriteUtc),
+                Sha256 = hash
+            };
             _dirty = true;
         }
     }
@@ -111,6 +123,10 @@ public sealed class HashCache
     }
 
     private static string Normalize(string p) => p.Replace('\\', '/').TrimStart('/');
+
+    /// <summary>Millisecond precision - the exact granularity JSON preserves for DateTime.</summary>
+    private static DateTime Truncate(DateTime value) =>
+        new(value.Ticks - (value.Ticks % TimeSpan.TicksPerMillisecond), value.Kind);
 
     public sealed class CacheEntry
     {

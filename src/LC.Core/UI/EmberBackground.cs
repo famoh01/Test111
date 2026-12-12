@@ -51,12 +51,29 @@ public sealed class EmberBackground : FrameworkElement
     {
         try
         {
-            var stream = typeof(EmberBackground).Assembly.GetManifestResourceStream("LC.Core.background.png");
-            if (stream is null) return null;
+            // Art is declared as a WPF <Resource>, so it lives inside LC.Core.g.resources rather
+            // than as a standalone manifest stream. Go through the pack URI (that is the path WPF
+            // itself uses) and fall back to the imperative ResourceReferenceKeyNotFoundException.
+            var uri = new Uri("pack://application:,,,/LC.Core;component/Resources/background.png", UriKind.Absolute);
+            var info = Application.GetResourceStream(uri);
+            if (info?.Stream is not null)
+            {
+                using var stream = info.Stream;
+                return Decode(stream);
+            }
+        }
+        catch
+        {
+            // fall through to the site-of-origin lookup below
+        }
+
+        try
+        {
+            var uri = new Uri("pack://application:,,,/LC.Core;component/Resources/background.png", UriKind.Absolute);
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.StreamSource = stream;
+            bmp.UriSource = uri;
             bmp.EndInit();
             bmp.Freeze();
             return bmp;
@@ -65,6 +82,17 @@ public sealed class EmberBackground : FrameworkElement
         {
             return null;
         }
+    }
+
+    private static BitmapSource Decode(Stream stream)
+    {
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.StreamSource = stream;
+        bmp.EndInit();
+        bmp.Freeze();
+        return bmp;
     }
 
     private void SeedEmbers()

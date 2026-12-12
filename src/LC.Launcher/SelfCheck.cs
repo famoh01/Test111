@@ -45,18 +45,45 @@ internal static class SelfCheck
             return !string.IsNullOrWhiteSpace(cfg.UpdateBaseUrl);
         });
 
-        Check("embedded UI art present", () =>
+        Check("embedded UI art loads", () =>
         {
-            var asm = typeof(SelfCheck).Assembly;
-            var core = typeof(LC.UI.EmberBackground).Assembly;
-            return new[] { "LC.Core.background.png", "LC.Core.crest.png" }
-                .All(n => core.GetManifestResourceStream(n) is not null);
+            // Must resolve through the pack URI: a raw GetManifestResourceStream lookup always
+            // returns null for WPF <Resource> items, which is how the background silently stopped
+            // rendering while every other check kept passing.
+            foreach (var name in new[] { "background.png", "crest.png" })
+            {
+                var uri = new Uri($"pack://application:,,,/LC.Core;component/Resources/{name}", UriKind.Absolute);
+                var info = System.Windows.Application.GetResourceStream(uri);
+                if (info?.Stream is null) return false;
+                using (var stream = info.Stream)
+                {
+                    if (stream.Length < 1024) return false;
+                }
+            }
+            return true;
         });
 
-        Check("embedded fonts present", () =>
+        Check("embedded fonts decode", () =>
         {
-            var asm = typeof(LC.UI.EmberBackground).Assembly;
-            return asm.GetManifestResourceNames().Count(n => n.Contains("Fonts.") && n.EndsWith(".ttf")) >= 4;
+            var count = 0;
+            foreach (var font in new[] { "CinzelDecorative-Regular.ttf", "CinzelDecorative-Bold.ttf", "Almendra-Regular.ttf", "Almendra-Bold.ttf" })
+            {
+                var uri = new Uri($"pack://application:,,,/LC.Core;component/Resources/Fonts/{font}", UriKind.Absolute);
+                var info = System.Windows.Application.GetResourceStream(uri);
+                if (info?.Stream is null) return false;
+                using (var stream = info.Stream)
+                {
+                    // A real TTF begins with 0x00010000 or "true"/"OTTO"; an empty/wrong stream does not.
+                    var head = new byte[4];
+                    if (stream.Read(head, 0, 4) != 4) return false;
+                    var ok = (head[0] == 0 && head[1] == 1 && head[2] == 0 && head[3] == 0)
+                             || (head[0] == (byte)'t' && head[1] == (byte)'r' && head[2] == (byte)'u' && head[3] == (byte)'e')
+                             || (head[0] == (byte)'O' && head[1] == (byte)'T' && head[2] == (byte)'T' && head[3] == (byte)'O');
+                    if (!ok) return false;
+                }
+                count++;
+            }
+            return count == 4;
         });
 
         Check("data directory writable", () =>
@@ -106,12 +133,18 @@ internal static class SelfCheck
 
             Check("patch applies and verifies", () =>
             {
-                var game = Path.Combine(temp, "game");
-                Directory.CreateDirectory(game);
+                // Apply onto a real v1 client, the way the launcher does, then verify against v2.
+                // Applying to an empty folder used to pass only because the package happened to
+                // include every file; a genuine delta release only contains what changed.
+                var client = Path.Combine(temp, "client");
+                CopyTree(scan1, client, skipNew: true);
                 var applier = new PatchApplier();
-                applier.ApplyAsync(game, pack!.Volumes, pack.Package, new ApplyOptions { BackupDirectory = Path.Combine(temp, "bak") }, null, CancellationToken.None).GetAwaiter().GetResult();
-                var report = new IntegrityVerifier().VerifyAsync(game, v2, new VerifyOptions { Mode = "full" }, null, CancellationToken.None).GetAwaiter().GetResult();
-                return report.IsHealthy && File.Exists(Path.Combine(game, "new.bin"));
+                var applied = applier.ApplyAsync(client, pack!.Volumes, pack.Package, new ApplyOptions { BackupDirectory = Path.Combine(temp, "bak") }, null, CancellationToken.None).GetAwaiter().GetResult();
+                output.AppendLine($"      applied {applied.WrittenFiles.Count} writes, {applied.DeletedFiles.Count} deletes");
+                var report = new IntegrityVerifier().VerifyAsync(client, v2, new VerifyOptions { Mode = "full" }, null, CancellationToken.None).GetAwaiter().GetResult();
+                if (!report.IsHealthy)
+                    output.AppendLine($"      verify problems: {string.Join(", ", report.Missing.Concat(report.Corrupt).Select(c => c.Path).Take(5))}");
+                return report.IsHealthy && File.Exists(Path.Combine(client, "new.bin"));
             });
         }
         finally
@@ -140,6 +173,22 @@ internal static class SelfCheck
 
         if (args.Any(a => a.Equals("--dll", StringComparison.OrdinalIgnoreCase))) return 0;
         return failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Copies a directory tree; <paramref name="skipNew"/> omits files that must not exist client-side yet.</summary>
+    private static void CopyTree(string source, string destination, bool skipNew)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var dir in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(destination, Path.GetRelativePath(source, dir)));
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var rel = Path.GetRelativePath(source, file);
+            if (skipNew && rel.Equals("new.bin", StringComparison.OrdinalIgnoreCase)) continue;
+            var target = Path.Combine(destination, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target, overwrite: true);
+        }
     }
 
     private sealed record PatchPackResult(IReadOnlyList<string> Volumes, PatchPackage Package);
