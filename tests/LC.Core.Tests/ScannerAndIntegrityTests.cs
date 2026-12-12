@@ -76,7 +76,9 @@ public class ScannerAndIntegrityTests
         using var ws = new TestWorkspace();
         ws.WriteFile("a.bin", "aaaa");
         ws.WriteFile("b.bin", "bbbb");
-        var cachePath = ws.Path_("cache.json");
+        // The cache lives in the launcher data directory, i.e. outside the game folder. Putting it
+        // inside ws.Root would make the scanner hash the cache file itself and change RootHash.
+        var cachePath = Path.Combine(Path.GetTempPath(), "lc-tests", "cache-" + Guid.NewGuid().ToString("N") + ".json");
 
         var cache1 = new HashCache(cachePath);
         var scanner = new FileScanner();
@@ -87,6 +89,9 @@ public class ScannerAndIntegrityTests
         var m2 = await scanner.ScanAsync(ws.Root, new ScanOptions { Cache = cache2 });
         Assert.Equal(m1.RootHash, m2.RootHash);
         Assert.Equal(2, cache2.Count);
+        // The manifest must be identical, proving the cache returned the very same hashes.
+        Assert.Equal(m1.Files.Select(f => f.Sha256).ToArray(), m2.Files.Select(f => f.Sha256).ToArray());
+        try { File.Delete(cachePath); } catch { /* best effort */ }
     }
 
     [Fact]

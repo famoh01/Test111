@@ -100,17 +100,21 @@ public sealed class IntegrityVerifier
                 _ => false
             };
 
-            if (disk.Size != entry.Size)
+            // Preserved files (settings, logs, screenshots) are owned by the player, so they are
+            // exempt from *every* check - including the size check. Testing size first would flag an
+            // edited option.ini as corruption and let auto-repair overwrite it, which is exactly the
+            // data loss the preserve list exists to prevent.
+            if (GlobSet.MatchesPathOrAncestor(options.PreservePatterns, entry.Path))
             {
-                report.Corrupt.Add(new FileChange { Path = entry.Path, Kind = ChangeKind.Modified, NewEntry = entry });
+                report.SkippedFiles++;
                 doneBytes += entry.Size;
                 ReportProgress();
                 continue;
             }
 
-            if (GlobSet.MatchesPathOrAncestor(options.PreservePatterns, entry.Path))
+            if (disk.Size != entry.Size)
             {
-                report.SkippedFiles++;
+                report.Corrupt.Add(new FileChange { Path = entry.Path, Kind = ChangeKind.Modified, NewEntry = entry });
                 doneBytes += entry.Size;
                 ReportProgress();
                 continue;
