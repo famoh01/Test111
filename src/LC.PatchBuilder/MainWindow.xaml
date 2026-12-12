@@ -256,7 +256,7 @@
                                     <TextBlock Grid.Column="2" Text="SIZE" Style="{StaticResource GridHeader}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="3" Text="SHA-256" Style="{StaticResource GridHeader}" VerticalAlignment="Center" />
                                 </Grid>
-                                <ListView x:Name="ChangesList" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                                <ListView x:Name="ChangesList" Grid.Row="1" Style="{StaticResource ListView.Dark}"
                                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                           VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                                     <ListView.ItemContainerStyle>
@@ -319,7 +319,8 @@
                                     </ListView.View>
                                 </ListView>
                                 <TextBlock x:Name="ChangesEmpty" Grid.Row="1" Text="No changes scanned yet — open SETUP and press Scan."
-                                           Style="{StaticResource Text.Dim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                           Style="{StaticResource Text.Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Margin="0,40,0,0" IsHitTestVisible="False" />
                             </Grid>
                         </Border>
                     </Grid>

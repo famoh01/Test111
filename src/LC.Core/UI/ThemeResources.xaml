@@ -32,7 +32,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Bd" Background="{StaticResource Brush.Trench}" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="1" CornerRadius="2">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        <!-- Do NOT put Padding on PART_ContentHost: TextBox already applies Padding to the
+                             hosted text view, so adding it here as well pushed the text out of a 28px box
+                             and every input looked empty even when it had a value. -->
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">

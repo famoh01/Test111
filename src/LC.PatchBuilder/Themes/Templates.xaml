@@ -242,4 +242,39 @@
                 <Setter Property="CornerRadius" Value="3" />
                 <Setter Property="SnapsToDevicePixels" Value="True" />
             </Style>
+
+    <!-- ══ GridView header ═══════════════════════════════════════════════════════════════
+         Without this, WPF falls back to the Aero header chrome: a light grey band with light
+         text on a dark panel, which read as a duplicated header strip in the release UI. -->
+    <Style x:Key="GridViewColumnHeader.Dark" TargetType="GridViewColumnHeader">
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+        <Setter Property="FontFamily" Value="{StaticResource Font.Ui}" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="10,0,0,0" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GridViewColumnHeader">
+                    <Border x:Name="Bd" Background="#FF0C0E13" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="0,0,0,1">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#FF141821" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ListView.Dark" TargetType="ListView">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Parchment}" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ColumnHeaderContainerStyle" Value="{StaticResource GridViewColumnHeader.Dark}" />
+    </Style>
 </ResourceDictionary>
