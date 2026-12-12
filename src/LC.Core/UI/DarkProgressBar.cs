@@ -31,7 +31,7 @@ public sealed class DarkProgressBar : FrameworkElement
         nameof(ShowGlow), typeof(bool), typeof(DarkProgressBar),
         new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static double CoerceValue(DependencyObject d, object baseValue)
+    private static object CoerceValue(DependencyObject d, object baseValue)
     {
         var bar = (DarkProgressBar)d;
         return Math.Clamp((double)baseValue, 0, bar.Maximum);

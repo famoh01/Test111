@@ -58,7 +58,6 @@ public sealed class ChromeButton : FrameworkElement
         Width = 22;
         Height = 22;
         Cursor = Cursors.Hand;
-        Background = Brushes.Transparent;
         MouseEnter += (_, _) => AnimateHover(true);
         MouseLeave += (_, _) => AnimateHover(false);
         ToolTipOpening += (_, e) => { if (string.IsNullOrEmpty(TooltipText)) e.Handled = true; };
