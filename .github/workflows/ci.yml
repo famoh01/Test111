@@ -206,9 +206,21 @@ jobs:
           Get-ChildItem release | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200 | Out-File -Append -Encoding utf8 $log
           Get-Content release/SHA256SUMS.txt | Out-File -Append -Encoding utf8 $log
 
-          # Refuse to ship an empty or absurd package.
+          # Refuse to ship an empty or incomplete package. A missing launcher.config.json is how a
+          # silently-conditional <None Include> shipped an unconfigured launcher once already.
           $zipInfo = Get-Item $zip
           if ($zipInfo.Length -lt 30MB) { throw "release zip is suspiciously small ($($zipInfo.Length) bytes) - self-contained publish probably failed" }
+          $required = @(
+            "$stage/README.md", "$stage/BUILDING.md", "$stage/LICENSE", "$stage/SHA256SUMS.txt",
+            "$stage/launcher/LcLauncher.exe", "$stage/launcher/LC.Core.dll",
+            "$stage/launcher/launcher.config.json", "$stage/launcher/LcLauncher.runtimeconfig.json",
+            "$stage/launcher/e_sqlite3.dll", "$stage/launcher/coreclr.dll",
+            "$stage/builder/LcPatchBuilder.exe", "$stage/builder/LC.Core.dll",
+            "$stage/builder/e_sqlite3.dll", "$stage/builder/coreclr.dll"
+          )
+          $missing = $required | Where-Object { -not (Test-Path $_) }
+          if ($missing.Count -gt 0) { throw "package is missing required files: $($missing -join ', ')" }
+          "REQUIRED_FILES_PRESENT=$($required.Count)" | Out-File -Append -Encoding utf8 $log
           "PACKAGE_OK=$($zipInfo.Length)" | Out-File -Append -Encoding utf8 $log
 
       - name: Upload release artifacts
