@@ -277,10 +277,6 @@
                 </Setter>
             </Style>
 
-<Style x:Key="Chrome.IconButton" TargetType="controls:ChromeButton">
-                <Setter Property="Margin" Value="2,0" />
-            </Style>
-
 <Style TargetType="ComboBoxItem">
                 <Setter Property="Padding" Value="10,6" />
                 <Setter Property="FontFamily" Value="{StaticResource Font.Ui}" />
