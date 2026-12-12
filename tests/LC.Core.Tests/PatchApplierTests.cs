@@ -64,9 +64,16 @@ public class PatchApplierTests
         Assert.False(File.Exists(Path.Combine(gameDir, "sub", "removed2.txt")));
         Assert.Single(result.BackupFiles); // only the pre-existing removed2.txt needed a backup
 
-        // Verify that what landed matches the manifest exactly.
+        // Verify that what landed matches the release's *resulting* manifest exactly. The scan
+        // manifest is the union of the source tree, which still contains the deleted file, so a
+        // correct client (one file fewer) would look "corrupt" against it.
+        var expected = manifest.CloneShallow();
+        expected.Files.RemoveAll(f => package.DeleteFiles.Contains(f.Path, StringComparer.OrdinalIgnoreCase));
+        expected.RootHash = expected.ComputeRootHash();
+        Assert.DoesNotContain(expected.Files, f => f.Path == "sub/removed2.txt");
+
         var verifier = new IntegrityVerifier();
-        var report = await verifier.VerifyAsync(gameDir, manifest, new VerifyOptions { Mode = "full" }, null, CancellationToken.None);
+        var report = await verifier.VerifyAsync(gameDir, expected, new VerifyOptions { Mode = "full" }, null, CancellationToken.None);
         Assert.True(report.IsHealthy, string.Join(", ", report.Missing.Concat(report.Corrupt).Select(c => c.Path)));
     }
 
