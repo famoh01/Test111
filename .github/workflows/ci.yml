@@ -24,8 +24,10 @@ jobs:
         shell: pwsh
         continue-on-error: true
         run: |
+          $t0 = Get-Date
           New-Item -ItemType Directory -Force -Path ci-out | Out-Null
           $log = "ci-out/build.log"
+          "STARTED=$($t0.ToString('o'))" | Out-File -Encoding utf8 $log
           "=== dotnet ===" | Out-File -Encoding utf8 $log
           dotnet --version 2>&1 | Out-File -Append -Encoding utf8 $log
           "=== restore ===" | Out-File -Append -Encoding utf8 $log
@@ -34,6 +36,7 @@ jobs:
           "=== build ===" | Out-File -Append -Encoding utf8 $log
           dotnet build LC.Launcher.slnx -c Release --no-restore -v minimal 2>&1 | Out-File -Append -Encoding utf8 $log
           "BUILD_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
+          "BUILD_SECONDS=$([math]::Round(((Get-Date)-$t0).TotalSeconds,1))" | Out-File -Append -Encoding utf8 $log
           "=== test ===" | Out-File -Append -Encoding utf8 $log
           dotnet test tests/LC.Core.Tests/LC.Core.Tests.csproj -c Release --no-build --logger "trx;LogFileName=results.trx" 2>&1 | Out-File -Append -Encoding utf8 $log
           "TEST_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log

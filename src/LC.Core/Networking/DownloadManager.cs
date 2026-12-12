@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using LC.Core.Logging;
+using LC.Core.Models;
 using LC.Core.Util;
 
 namespace LC.Core.Networking;
