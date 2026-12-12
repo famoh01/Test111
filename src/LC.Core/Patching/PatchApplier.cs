@@ -45,6 +45,15 @@ public sealed class PatchApplier
     {
         var root = Path.GetFullPath(gameDirectory);
         PathUtil.EnsureDirectory(root);
+
+        // Defensive: contradictory metadata would make the client back up and then delete the same
+        // file, so reject the release before any file is touched.
+        var contradictory = package.WriteFiles
+            .Select(f => PathUtil.SortKey(f.Path))
+            .Intersect(package.DeleteFiles.Select(PathUtil.SortKey), StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (contradictory.Count > 0)
+            throw new PatchApplyException($"Patch metadata is contradictory: {string.Join(", ", contradictory.Take(5))} listed as both written and deleted.");
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var timestamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
         var stagingRoot = Path.Combine(options.StagingDirectory ?? Path.Combine(root, ".lc-staging"), timestamp);

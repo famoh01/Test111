@@ -26,14 +26,19 @@ public class PatchApplierTests
         var previous = manifest.CloneShallow();
         previous.Files.RemoveAll(f => f.Path.StartsWith("sub/removed2.txt"));
 
+        // A path is either written or deleted, never both: removed2.txt only ever leaves the client.
         var diff = new ManifestDiff
         {
-            Changes = manifest.Files.Select(f => new FileChange
-            {
-                Path = f.Path,
-                Kind = ChangeKind.Added,
-                NewEntry = f
-            }).Concat([new FileChange { Path = "sub/removed2.txt", Kind = ChangeKind.Deleted, OldEntry = manifest.Files.First(f => f.Path == "sub/removed2.txt") }]).ToList()
+            Changes = manifest.Files
+                .Where(f => f.Path != "sub/removed2.txt")
+                .Select(f => new FileChange { Path = f.Path, Kind = ChangeKind.Added, NewEntry = f })
+                .Concat([new FileChange
+                {
+                    Path = "sub/removed2.txt",
+                    Kind = ChangeKind.Deleted,
+                    OldEntry = manifest.Files.First(f => f.Path == "sub/removed2.txt")
+                }])
+                .ToList()
         };
 
         var packager = new PatchPackager(sourceDir);
