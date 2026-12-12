@@ -221,6 +221,18 @@ public class DownloadTests
     }
 
     [Fact]
+    public async Task BandwidthLimiter_ChunkLargerThanOneSecondOfBudget_DoesNotHang()
+    {
+        // Regression: the bucket was capped at one second of budget, so a 256 KB read block could
+        // never be paid for at a 100 KB/s limit and ConsumeAsync span forever.
+        var limiter = new BandwidthLimiter(100); // 100 KB/s
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        await limiter.ConsumeAsync(256 * 1024, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+        sw.Stop();
+        Assert.True(sw.Elapsed >= TimeSpan.FromMilliseconds(1500), $"256 KB at 100 KB/s should take ~2.5 s, took {sw.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
     public async Task Cancellation_LeavesPartFileForResume()
     {
         using var ws = new TestWorkspace();

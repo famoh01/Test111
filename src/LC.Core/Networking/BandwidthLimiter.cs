@@ -31,6 +31,12 @@ public sealed class BandwidthLimiter
     {
         if (!Enabled || bytes <= 0) return;
 
+        // The bucket must be able to hold one whole chunk. The downloader reads in 256 KB blocks,
+        // so with a limit of "one second of budget" any setting below 256 KB/s would never be able
+        // to pay for a single block and the transfer would wait forever (this actually shipped and
+        // hung the throttle test). Capacity is therefore max(one second, one chunk).
+        var capacity = Math.Max(_bytesPerSecond, bytes);
+
         // The charge is applied exactly once. Subtracting inside the wait loop would deepen the
         // deficit on every pass and never converge, so the loop only waits for the shortfall.
         while (true)
@@ -41,7 +47,7 @@ public sealed class BandwidthLimiter
                 var now = _clock.ElapsedTicks;
                 var elapsed = (now - _lastTicks) / (double)Stopwatch.Frequency;
                 _lastTicks = now;
-                _allowedBytes = Math.Min(_bytesPerSecond, _allowedBytes + elapsed * _bytesPerSecond);
+                _allowedBytes = Math.Min(capacity, _allowedBytes + elapsed * _bytesPerSecond);
 
                 if (_allowedBytes >= bytes)
                 {
