@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>LC.Launcher</RootNamespace>
+    <AssemblyName>LcLauncher</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <AssemblyTitle>LC Launcher</AssemblyTitle>
+    <Description>Last Chaos 2018 game launcher</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LC.Core\LC.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\background.png" LogicalName="LC.Launcher.background.png" />
+    <EmbeddedResource Include="Resources\crest.png" LogicalName="LC.Launcher.crest.png" />
+    <EmbeddedResource Include="Resources\Fonts\CinzelDecorative-Regular.ttf" LogicalName="LC.Launcher.Fonts.CinzelDecorative-Regular.ttf" />
+    <EmbeddedResource Include="Resources\Fonts\CinzelDecorative-Bold.ttf" LogicalName="LC.Launcher.Fonts.CinzelDecorative-Bold.ttf" />
+    <EmbeddedResource Include="Resources\Fonts\Almendra-Regular.ttf" LogicalName="LC.Launcher.Fonts.Almendra-Regular.ttf" />
+    <EmbeddedResource Include="Resources\Fonts\Almendra-Bold.ttf" LogicalName="LC.Launcher.Fonts.Almendra-Bold.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="launcher.config.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('launcher.config.json')" />
+  </ItemGroup>
+</Project>

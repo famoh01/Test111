@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LC.Core/LC.Core.csproj" />
+    <Project Path="src/LC.Launcher/LC.Launcher.csproj" />
+    <Project Path="src/LC.PatchBuilder/LC.PatchBuilder.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LC.Core.Tests/LC.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/LC.SampleServer/LC.SampleServer.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,41 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+[Dd]ist/staging/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+*.DotSettings.user
+
+# Publish / packaging temp
+artifacts/
+publish/
+*.nupkg
+*.snupkg
+
+# Launcher / builder runtime data (never commit local client state)
+*.db
+*.db-wal
+*.db-shm
+launcher.config.json
+lc-builder.project.json
+.tmp/
+tmp/
+download-cache/
+
+# Test output
+[Tt]est[Rr]esults/
+coverage*.xml
+coverage*.json
+coverage*.info
+
+# OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store

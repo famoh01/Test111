@@ -1,0 +1,96 @@
+name: build-and-test
+
+on:
+  push:
+    branches: ["arena/**", "main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  CI: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show SDK
+        run: dotnet --version
+
+      - name: Restore
+        run: dotnet restore LC.Launcher.slnx
+
+      - name: Build (Release)
+        run: dotnet build LC.Launcher.slnx -c Release --no-restore -warnaserror
+
+      - name: Test
+        run: dotnet test tests/LC.Core.Tests/LC.Core.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-results.trx" --logger "console;verbosity=normal"
+        continue-on-error: true
+
+      - name: Collect results
+        if: always()
+        shell: pwsh
+        run: |
+          $out = @()
+          if (Test-Path "$env:GITHUB_WORKSPACE/tests/LC.Core.Tests/TestResults") {
+            Get-ChildItem -Recurse "$env:GITHUB_WORKSPACE/tests/LC.Core.Tests/TestResults" -Filter *.trx | ForEach-Object {
+              [xml]$x = Get-Content $_.FullName
+              $out += "TRX: " + $_.Name
+              $c = $x.TestRun.ResultSummary.Counters
+              $out += "TOTAL=$($c.total) PASSED=$($c.passed) FAILED=$($c.failed) SKIPPED=$($c.notExecuted)"
+              foreach ($r in $x.TestRun.Results.UnitTestResult) {
+                if ($r.outcome -ne "Passed") {
+                  $out += "---- $($r.outcome): $($r.testName)"
+                  $out += $r.Output.ErrorInfo.Message
+                  $out += $r.Output.ErrorInfo.StackTrace
+                }
+              }
+            }
+          } else { $out += "No TestResults folder found." }
+          $out | Out-File -Encoding utf8 "$env:GITHUB_WORKSPACE/test-summary.txt"
+          Get-Content "$env:GITHUB_WORKSPACE/test-summary.txt" | Select-Object -First 120
+
+      - name: Publish launcher
+        run: dotnet publish src/LC.Launcher/LC.Launcher.csproj -c Release -r win-x64 --self-contained false -o publish/launcher -p:PublishReadyToRun=false -p:DebugType=embedded
+
+      - name: Publish builder
+        run: dotnet publish src/LC.PatchBuilder/LC.PatchBuilder.csproj -c Release -r win-x64 --self-contained false -o publish/builder -p:PublishReadyToRun=false -p:DebugType=embedded
+
+      - name: Publish sample server
+        run: dotnet publish tools/LC.SampleServer/LC.SampleServer.csproj -c Release -r win-x64 --self-contained false -o publish/sampleserver -p:DebugType=embedded
+
+      - name: Smoke test launcher process
+        shell: pwsh
+        run: |
+          $exe = "publish/launcher/LcLauncher.exe"
+          if (-not (Test-Path $exe)) { throw "Launcher executable missing" }
+          $p = Start-Process -FilePath $exe -ArgumentList "--self-check" -PassThru -Wait
+          "self-check exit code: $($p.ExitCode)" | Tee-Object -Append "$env:GITHUB_WORKSPACE/test-summary.txt"
+
+      - name: Commit status + screenshots
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.email "ci@example.invalid"
+          git config user.name "LC Build Agent"
+          New-Item -ItemType Directory -Force -Path ci-out | Out-Null
+          if (Test-Path test-summary.txt) { Copy-Item test-summary.txt ci-out/ -Force }
+          if (Test-Path publish/launcher) {
+            Get-ChildItem publish/launcher -Recurse -File | Select-Object FullName, Length |
+              Format-Table -AutoSize | Out-String -Width 200 | Out-File -Encoding utf8 ci-out/launcher-files.txt
+          }
+          if (Test-Path publish/builder) {
+            Get-ChildItem publish/builder -Recurse -File | Select-Object FullName, Length |
+              Format-Table -AutoSize | Out-String -Width 200 | Out-File -Encoding utf8 ci-out/builder-files.txt
+          }
+          if (Test-Path screenshots) { Copy-Item screenshots ci-out/ -Recurse -Force }
+          git checkout -B ci-status
+          git add -f ci-out
+          git commit -m "chore(ci): build + test evidence [skip ci]"
+          git push -f origin ci-status
