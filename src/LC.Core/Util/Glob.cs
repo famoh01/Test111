@@ -66,6 +66,7 @@ public sealed class Glob
                         {
                             var cls = glob.Substring(i + 1, end - i - 1);
                             if (cls.StartsWith('!')) cls = "^" + cls[1..];
+                            cls = cls.Replace("\\", "\\\\");
                             sb.Append('[').Append(cls).Append(']');
                             i = end;
                         }

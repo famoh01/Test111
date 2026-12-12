@@ -15,7 +15,10 @@ public static class VersionUtil
         version = new Version(0, 0);
         if (string.IsNullOrWhiteSpace(value)) return false;
         var cleaned = value.Trim().TrimStart('v', 'V');
-        return Version.TryParse(cleaned, out version!);
+        if (!Version.TryParse(cleaned, out var parsed)) return false;
+        // Normalise "2018.11" to "2018.11.0.0" so dotted versions compare numerically.
+        version = new Version(parsed.Major, parsed.Minor, Math.Max(parsed.Build, 0), Math.Max(parsed.Revision, 0));
+        return true;
     }
 
     public static int Compare(string? a, string? b)

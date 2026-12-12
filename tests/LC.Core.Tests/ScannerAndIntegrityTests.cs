@@ -103,7 +103,7 @@ public class ScannerAndIntegrityTests
     public async Task Scan_ThrowsWhenDirectoryMissing()
     {
         var scanner = new FileScanner();
-        await Assert.ThrowsAsync<DirectoryNotFoundException>(() => scanner.ScanAsync("/definitely/not/here", Options()));
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(() => scanner.ScanAsync(Path.Combine(Path.GetTempPath(), "lc-no-such-dir-" + Guid.NewGuid().ToString("N")), Options()));
     }
 
     [Fact]
@@ -186,6 +186,7 @@ public class ScannerAndIntegrityTests
         var manifest = await scanner.ScanAsync(ws.Root, Options());
 
         ws.WriteFile("option.ini", "[GFX]\r\nWidth=1920"); // user changed a preserved file
+        File.SetLastWriteTimeUtc(ws.Path_("option.ini"), DateTime.UtcNow.AddMinutes(1)); // ensure no metadata caching masks the change
 
         var verifier = new IntegrityVerifier();
         var report = await verifier.VerifyAsync(
@@ -209,6 +210,7 @@ public class ScannerAndIntegrityTests
 
         big[0] ^= 0xFF; // same size, different content
         ws.WriteBytes("big.bin", big);
+        File.SetLastWriteTimeUtc(ws.Path_("big.bin"), DateTime.UtcNow.AddMinutes(1)); // invalidate any metadata cache
 
         var verifier = new IntegrityVerifier();
         var report = await verifier.VerifyAsync(ws.Root, manifest, new VerifyOptions { Mode = "off" }, null, CancellationToken.None);

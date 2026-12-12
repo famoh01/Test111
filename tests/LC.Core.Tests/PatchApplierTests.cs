@@ -47,7 +47,7 @@ public class PatchApplierTests
         using var ws = new TestWorkspace();
         var (pack, package, manifest) = await BuildRelease(ws, "1.0.0");
         var gameDir = ws.Path_("game");
-        Directory.CreateDirectory(gameDir);
+        Directory.CreateDirectory(Path.Combine(gameDir, "sub"));
         File.WriteAllText(Path.Combine(gameDir, "sub", "removed2.txt"), "x"); // pre-existing, folds into delete list
 
         var applier = new PatchApplier();

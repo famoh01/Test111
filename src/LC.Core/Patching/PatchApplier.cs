@@ -65,21 +65,22 @@ public sealed class PatchApplier
             PathUtil.EnsureDirectory(stagingRoot);
 
             // ── Validate every pack before touching the game folder ─────────────────────
-            var volumeEntries = new List<(string PackPath, List<(ZipArchiveEntry Entry, FileEntry? Known)> Entries)>();
+            var knownByPath = package.WriteFiles.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
+            var volumeEntries = new List<(string PackPath, List<(string Name, long Length, FileEntry? Known)> Entries)>();
             foreach (var pack in packPaths)
             {
                 ct.ThrowIfCancellationRequested();
                 using var zip = ZipFile.OpenRead(pack);
-                var list = new List<(ZipArchiveEntry, FileEntry?)>();
+                var list = new List<(string, long, FileEntry?)>();
                 foreach (var entry in zip.Entries)
                 {
                     if (entry.FullName.EndsWith('/') || entry.Name.Length == 0) continue; // directory record
                     if (entry.FullName is PatchPackage.FileName or "volume.json") continue;
                     if (entry.FullName.StartsWith(".deltas/", StringComparison.OrdinalIgnoreCase)) continue;
 
-                    var known = package.WriteFiles.FirstOrDefault(f => string.Equals(f.Path, entry.FullName, StringComparison.OrdinalIgnoreCase));
                     ValidateEntryPath(entry.FullName);
-                    list.Add((entry, known));
+                    knownByPath.TryGetValue(entry.FullName, out var known);
+                    list.Add((entry.FullName, entry.Length, known));
                 }
                 volumeEntries.Add((pack, list));
             }
@@ -89,16 +90,17 @@ public sealed class PatchApplier
             foreach (var (packPath, entries) in volumeEntries)
             {
                 using var zip = ZipFile.OpenRead(packPath);
-                foreach (var (entry, known) in entries)
+                foreach (var (entryName, entryLength, known) in entries)
                 {
                     ct.ThrowIfCancellationRequested();
-                    var target = PathUtil.ResolveInside(stagingRoot, entry.FullName);
+                    var zipEntry = zip.GetEntry(entryName) ?? throw new PatchApplyException($"Pack entry '{entryName}' disappeared during extraction.");
+                    var target = PathUtil.ResolveInside(stagingRoot, entryName);
                     PathUtil.EnsureParentDirectory(target);
-                    entry.ExtractToFile(target, overwrite: true);
+                    zipEntry.ExtractToFile(target, overwrite: true);
                     if (known is not null && !deltaWritten.Contains(known.Path)) doneBytes += known.Size;
-                    else if (known is null) doneBytes += entry.Length;
+                    else if (known is null) doneBytes += entryLength;
                     doneFiles++;
-                    progress?.Report(new ApplyProgress(entry.FullName, doneFiles, package.WriteFiles.Count + package.DeleteFiles.Count, doneBytes, totalBytes));
+                    progress?.Report(new ApplyProgress(entryName, doneFiles, package.WriteFiles.Count + package.DeleteFiles.Count, doneBytes, totalBytes));
                 }
             }
 

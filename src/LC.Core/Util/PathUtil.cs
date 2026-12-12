@@ -19,6 +19,11 @@ public static class PathUtil
         if (string.IsNullOrWhiteSpace(relativePath))
             throw new PathTraversalException("Empty relative path.");
 
+        if (Path.IsPathRooted(relativePath))
+            throw new PathTraversalException($"Relative path is rooted: {relativePath}");
+        if (relativePath.StartsWith('/') || relativePath.StartsWith('\\'))
+            throw new PathTraversalException($"Relative path is rooted: {relativePath}");
+
         var normalized = Glob.Normalize(relativePath);
         if (normalized.Split('/').Any(s => s == ".." || s == "."))
             throw new PathTraversalException($"Relative path contains traversal: {relativePath}");
