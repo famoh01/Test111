@@ -53,6 +53,9 @@ public sealed class ChromeButton : FrameworkElement
 
     private double _hoverAlpha;
 
+    /// <summary>Raised when the button is clicked. XAML binds handlers to this like a Button.</summary>
+    public event RoutedEventHandler? Click;
+
     public ChromeButton()
     {
         Width = 22;
@@ -79,7 +82,18 @@ public sealed class ChromeButton : FrameworkElement
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
-        // Handled by consumers through Click via command pattern.
+        e.Handled = true;
+        Click?.Invoke(this, new RoutedEventArgs());
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space)
+        {
+            Click?.Invoke(this, new RoutedEventArgs());
+            e.Handled = true;
+        }
     }
 
     protected override void OnRender(DrawingContext dc)
