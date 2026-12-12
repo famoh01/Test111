@@ -139,7 +139,8 @@ public static class BinaryDelta
         {
             byte[] opBuf = new byte[13];
             byte[] expected = new byte[32];
-            while (true)
+            // The payload is exactly targetLength bytes; whatever follows is the SHA-256 footer.
+            while (produced < targetLength)
             {
                 ct.ThrowIfCancellationRequested();
                 var first = delta.ReadByte();
@@ -180,6 +181,8 @@ public static class BinaryDelta
                 }
             }
 
+            if (produced != targetLength)
+                throw new InvalidDataException($"Delta produced {produced} of {targetLength} declared bytes.");
             if (ReadFully(delta, expected, 0, 32) != 32) throw new InvalidDataException("Delta truncated (checksum).");
             var actual = sha.GetHashAndReset();
             var ok = CryptographicOperations.FixedTimeEquals(expected, actual);
