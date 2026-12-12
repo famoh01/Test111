@@ -223,6 +223,41 @@ jobs:
           "REQUIRED_FILES_PRESENT=$($required.Count)" | Out-File -Append -Encoding utf8 $log
           "PACKAGE_OK=$($zipInfo.Length)" | Out-File -Append -Encoding utf8 $log
 
+          # Release notes carry the verified hashes so they match the shipped bytes exactly.
+          $sums = Get-Content release/SHA256SUMS.txt
+          $ecosystem = $sums | Where-Object { $_ -match "LC-Launcher-Ecosystem" }
+          $launcherZip = $sums | Where-Object { $_ -match "  LcLauncher-" }
+          $builderZip = $sums | Where-Object { $_ -match "  LcPatchBuilder-" }
+          $notes = @"
+          ## LC Launcher Ecosystem $version (Windows x64)
+
+          Self-contained builds - **no .NET runtime installation required**.
+
+          Extract and run ``launcher\LcLauncher.exe`` (players) or ``builder\LcPatchBuilder.exe``
+          (game masters). Both were self-checked on Windows Server 2022 during this build.
+
+          | Archive | Size | SHA-256 |
+          |---|---|---|
+          | LC-Launcher-Ecosystem-$version-win-x64.zip | $([math]::Round($zipInfo.Length/1MB,1)) MiB | ``$(($ecosystem -split '\s+')[0])`` |
+          | LcLauncher-$version-win-x64.zip | $([math]::Round((Get-Item release/LcLauncher-$version-win-x64.zip).Length/1MB,1)) MiB | ``$(($launcherZip -split '\s+')[0])`` |
+          | LcPatchBuilder-$version-win-x64.zip | $([math]::Round((Get-Item release/LcPatchBuilder-$version-win-x64.zip).Length/1MB,1)) MiB | ``$(($builderZip -split '\s+')[0])`` |
+
+          Per-file hashes for all $((Get-Content "$stage/SHA256SUMS.txt").Count) files are inside the
+          package as ``SHA256SUMS.txt`` and attached here.
+
+          ### Requirements
+          Windows 10/11 x64. No .NET install needed. The EXEs are unsigned, so SmartScreen will warn
+          on first run.
+
+          ### Before you ship
+          ``launcher\launcher.config.json`` points at ``http://localhost:8080/`` by default. Set
+          ``updateBaseUrl`` / ``statusUrl`` / ``newsUrl`` to your patch host and set
+          ``network.allowInsecureHttp`` to ``false`` when serving over HTTPS.
+
+          See ``README.md`` and ``BUILDING.md`` inside the archive.
+          "@
+          Set-Content -LiteralPath "release-notes.md" -Value $notes -Encoding utf8
+
       - name: Upload release artifacts
         if: success()
         uses: actions/upload-artifact@v4
@@ -234,6 +269,33 @@ jobs:
           if-no-files-found: error
           retention-days: 90
           overwrite: true
+
+      - name: Publish GitHub Release
+        timeout-minutes: 15
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $log = "ci-out/package.log"
+          $version = "1.0.0"
+          $tag = "v$version"
+          # Releases are created here, not off-box: the archives are ~170 MB and only exist on this
+          # runner. Download URLs below are permanent and public.
+          if (gh release view $tag --repo "${{ github.repository }}" 2>$null) {
+            gh release delete $tag --repo "${{ github.repository }}" --yes --cleanup-tag 2>$null
+          }
+          gh release create $tag --repo "${{ github.repository }}" `
+            --title "LC Launcher Ecosystem $version" `
+            --notes-file release-notes.md `
+            --latest `
+            release/LC-Launcher-Ecosystem-$version-win-x64.zip `
+            release/LcLauncher-$version-win-x64.zip `
+            release/LcPatchBuilder-$version-win-x64.zip `
+            release/SHA256SUMS.txt 2>&1 | Out-File -Append -Encoding utf8 $log
+          "RELEASE_CREATE_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 $log
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+          gh release view $tag --repo "${{ github.repository }}" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"' 2>&1 | Out-File -Append -Encoding utf8 $log
 
       - name: Commit evidence
         if: always()
