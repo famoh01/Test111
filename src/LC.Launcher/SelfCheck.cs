@@ -47,43 +47,24 @@ internal static class SelfCheck
 
         Check("embedded UI art loads", () =>
         {
-            // Must resolve through the pack URI: a raw GetManifestResourceStream lookup always
-            // returns null for WPF <Resource> items, which is how the background silently stopped
-            // rendering while every other check kept passing.
+            // Go through the WPF resource loader, which is how the window actually renders the art.
+            // (A raw GetManifestResourceStream lookup always returns null for WPF <Resource> items -
+            // that is how the background silently stopped rendering while every check kept passing.)
+            // The loader works head-less, so --self-check needs no Application instance.
             foreach (var name in new[] { "background.png", "crest.png" })
             {
-                var uri = new Uri($"pack://application:,,,/LC.Core;component/Resources/{name}", UriKind.Absolute);
-                var info = System.Windows.Application.GetResourceStream(uri);
-                if (info?.Stream is null) return false;
-                using (var stream = info.Stream)
-                {
-                    if (stream.Length < 1024) return false;
-                }
+                if (!ResourceProbe.IsWpfResourcePresent("Resources/" + name)) return false;
             }
             return true;
         });
 
         Check("embedded fonts decode", () =>
         {
-            var count = 0;
             foreach (var font in new[] { "CinzelDecorative-Regular.ttf", "CinzelDecorative-Bold.ttf", "Almendra-Regular.ttf", "Almendra-Bold.ttf" })
             {
-                var uri = new Uri($"pack://application:,,,/LC.Core;component/Resources/Fonts/{font}", UriKind.Absolute);
-                var info = System.Windows.Application.GetResourceStream(uri);
-                if (info?.Stream is null) return false;
-                using (var stream = info.Stream)
-                {
-                    // A real TTF begins with 0x00010000 or "true"/"OTTO"; an empty/wrong stream does not.
-                    var head = new byte[4];
-                    if (stream.Read(head, 0, 4) != 4) return false;
-                    var ok = (head[0] == 0 && head[1] == 1 && head[2] == 0 && head[3] == 0)
-                             || (head[0] == (byte)'t' && head[1] == (byte)'r' && head[2] == (byte)'u' && head[3] == (byte)'e')
-                             || (head[0] == (byte)'O' && head[1] == (byte)'T' && head[2] == (byte)'T' && head[3] == (byte)'O');
-                    if (!ok) return false;
-                }
-                count++;
+                if (!ResourceProbe.HasTrueTypeSignature("Resources/Fonts/" + font)) return false;
             }
-            return count == 4;
+            return true;
         });
 
         Check("data directory writable", () =>
@@ -173,6 +154,32 @@ internal static class SelfCheck
 
         if (args.Any(a => a.Equals("--dll", StringComparison.OrdinalIgnoreCase))) return 0;
         return failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Reads embedded resources through the WPF pack loader without needing a running Application.</summary>
+    private static class ResourceProbe
+    {
+        public static System.IO.Stream? Open(string relativePath) =>
+            System.Windows.Application.GetResourceStream(
+                new Uri("pack://application:,,,/LC.Core;component/" + relativePath, UriKind.Absolute))?.Stream;
+
+        public static bool IsWpfResourcePresent(string relativePath)
+        {
+            using var stream = Open(relativePath);
+            return stream is not null && stream.Length > 1024;
+        }
+
+        public static bool HasTrueTypeSignature(string relativePath)
+        {
+            // A real TTF begins with 0x00010000 or "true"/"OTTO"; a wrong or empty stream does not.
+            using var stream = Open(relativePath);
+            if (stream is null) return false;
+            var head = new byte[4];
+            if (stream.Read(head, 0, 4) != 4) return false;
+            return (head[0] == 0 && head[1] == 1 && head[2] == 0 && head[3] == 0)
+                   || (head[0] == (byte)'t' && head[1] == (byte)'r' && head[2] == (byte)'u' && head[3] == (byte)'e')
+                   || (head[0] == (byte)'O' && head[1] == (byte)'T' && head[2] == (byte)'T' && head[3] == (byte)'O');
+        }
     }
 
     /// <summary>Copies a directory tree; <paramref name="skipNew"/> omits files that must not exist client-side yet.</summary>

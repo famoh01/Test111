@@ -67,6 +67,9 @@ internal static class BuilderSelfCheck
                 return release1.Output is not null && File.Exists(Path.Combine(release1.Output.ReleaseRoot, "release.json"));
             });
 
+            // Keep a pristine copy of what a v1 player would have on disk.
+            CopyDirectory(game, Path.Combine(root, "previous-client"));
+
             Check("release.json is valid and hash-linked", () =>
             {
                 var releaseJson = File.ReadAllText(Path.Combine(release1!.Output!.ReleaseRoot, "release.json"));
@@ -99,11 +102,14 @@ internal static class BuilderSelfCheck
                 return third.Success && third.Diff.IsEmpty;
             });
 
-            Check("release applies onto a clean client", () =>
+            Check("release applies onto a v1 client", () =>
             {
                 // Mirrors LC.Core.Services.UpdateService: read patch.json from the packs, apply, verify.
+                // The client must hold the *previous released version*, because a delta release only
+                // ships the changed bytes. Applying to an empty folder is not a supported scenario -
+                // a real player runs the full installer first, exactly like this client copy.
                 var client = Path.Combine(root, "client");
-                Directory.CreateDirectory(client);
+                CopyDirectory(Path.Combine(root, "previous-client"), client);
                 var manifestPath = Path.Combine(release2!.Output!.ReleaseRoot, "manifest.json");
                 var manifest = System.Text.Json.JsonSerializer.Deserialize<Manifest>(File.ReadAllText(manifestPath), JsonSerializerOptionsFactory.Compact)!;
                 var packs = Directory.GetFiles(release2.Output.ReleaseRoot, "*.zip").OrderBy(f => f).ToList();
@@ -145,5 +151,15 @@ internal static class BuilderSelfCheck
         Console.WriteLine(text);
         try { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "builder-selfcheck-result.txt"), text); } catch { }
         return args.Any(a => a.Equals("--dll", StringComparison.OrdinalIgnoreCase)) ? 0 : (failures == 0 ? 0 : 1);
+    }
+
+    /// <summary>Recursively copies a directory tree.</summary>
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var dir in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(destination, Path.GetRelativePath(source, dir)));
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(destination, Path.GetRelativePath(source, file)), overwrite: true);
     }
 }

@@ -139,7 +139,6 @@ public sealed class BuildEngine
             PathUtil.EnsureDirectory(outputDir);
 
             progress?.Report(new BuildProgress(BuildStage.Packaging, "Building patch volumes…", 45));
-            var previousDir = previous is not null && Directory.Exists(_project.GameDirectory) ? _project.GameDirectory : null;
             var packager = new PatchPackager(_project.GameDirectory);
             var packOptions = new PackOptions
             {
@@ -166,15 +165,30 @@ public sealed class BuildEngine
                 p.BytesDone,
                 p.BytesTotal)));
 
+            var deltaBase = ResolveDeltaBaseDirectory();
+            packOptions = new PackOptions
+            {
+                VolumeSizeBytes = packOptions.VolumeSizeBytes,
+                CompressionLevel = packOptions.CompressionLevel,
+                MaxDeltaSourceBytes = packOptions.MaxDeltaSourceBytes,
+                PreviousGameDirectory = Directory.Exists(deltaBase) ? deltaBase : null,
+                FromVersion = packOptions.FromVersion,
+                ToVersion = packOptions.ToVersion
+            };
+
             var packResult = await packager.BuildAsync(diff, manifest, outputDir, packOptions, packProgress, ct).ConfigureAwait(false);
             volumes.AddRange(packResult.Volumes);
 
             progress?.Report(new BuildProgress(BuildStage.Metadata, "Writing release metadata…", 88));
             var output = WriteReleaseArtifacts(manifest, packResult, version, sequence, previous, _project, diff);
-            _ = previousDir;
 
             // Persist the new baseline so the next release diffs against this one.
             PathUtil.EnsureDirectory(_project.ResolveStateDir());
+            // Mirror the released files so the *next* build can emit deltas against exactly what
+            // clients now have. Without this the delta base directory never exists and every release
+            // silently ships full files (observed: "0 deltas" on a 3 MB pack with 200 changed bytes).
+            var deltaMirror = MirrorReleasedTree(manifest, deltaBase, ct);
+            Log.Info($"Delta base mirrored: {deltaMirror} file(s) → {deltaBase}");
             File.Copy(_project.WorkingManifestPath, _project.PreviousManifestPath, overwrite: true);
             var historyDir = Path.Combine(_project.HistoryDirectory, version);
             PathUtil.EnsureDirectory(historyDir);
@@ -207,6 +221,29 @@ public sealed class BuildEngine
     /// as a copy of the previously released version, so deltas are produced against exactly what clients have.
     /// </summary>
     public string ResolveDeltaBaseDirectory() => Path.Combine(_project.ResolveStateDir(), "previous-tree");
+
+    /// <summary>
+    /// Copies the files listed in <paramref name="manifest"/> from the game folder into
+    /// <paramref name="destination"/>, producing the pristine baseline the next build diffs against.
+    /// The tree is rebuilt from scratch so a file deleted from the release also disappears here.
+    /// </summary>
+    private int MirrorReleasedTree(Manifest manifest, string destination, CancellationToken ct)
+    {
+        PathUtil.DeleteDirectorySafe(destination);
+        PathUtil.EnsureDirectory(destination);
+        var copied = 0;
+        foreach (var entry in manifest.Files)
+        {
+            ct.ThrowIfCancellationRequested();
+            var source = PathUtil.ResolveInside(_project.GameDirectory, entry.Path);
+            if (!File.Exists(source)) continue; // cannot happen after a successful scan; be defensive
+            var target = PathUtil.ResolveInside(destination, entry.Path);
+            PathUtil.EnsureParentDirectory(target);
+            File.Copy(source, target, overwrite: true);
+            copied++;
+        }
+        return copied;
+    }
 
     private ReleaseManifestInfo WriteReleaseArtifacts(
         Manifest manifest, PackBuildResult packResult, string version, int sequence, Manifest? previous, BuilderProject project, ManifestDiff diff)

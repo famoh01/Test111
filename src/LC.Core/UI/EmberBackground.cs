@@ -1,3 +1,4 @@
+using LC.Core.Logging;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -49,12 +50,12 @@ public sealed class EmberBackground : FrameworkElement
 
     private static BitmapSource? TryLoadArt()
     {
+        // Art is a WPF <Resource>, i.e. packed inside LC.Core.g.resources rather than exposed as a
+        // standalone manifest stream. Application.GetResourceStream understands the pack scheme and
+        // does not require a running Application instance, so it works in --render-screens too.
+        var uri = new Uri("pack://application:,,,/LC.Core;component/Resources/background.png", UriKind.Absolute);
         try
         {
-            // Art is declared as a WPF <Resource>, so it lives inside LC.Core.g.resources rather
-            // than as a standalone manifest stream. Go through the pack URI (that is the path WPF
-            // itself uses) and fall back to the imperative ResourceReferenceKeyNotFoundException.
-            var uri = new Uri("pack://application:,,,/LC.Core;component/Resources/background.png", UriKind.Absolute);
             var info = Application.GetResourceStream(uri);
             if (info?.Stream is not null)
             {
@@ -62,14 +63,13 @@ public sealed class EmberBackground : FrameworkElement
                 return Decode(stream);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // fall through to the site-of-origin lookup below
+            Log.Warn($"Background art unavailable ({ex.GetType().Name}: {ex.Message}); falling back to the gradient.");
         }
 
         try
         {
-            var uri = new Uri("pack://application:,,,/LC.Core;component/Resources/background.png", UriKind.Absolute);
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.CacheOption = BitmapCacheOption.OnLoad;
@@ -78,8 +78,9 @@ public sealed class EmberBackground : FrameworkElement
             bmp.Freeze();
             return bmp;
         }
-        catch
+        catch (Exception ex)
         {
+            Log.Warn($"Background art could not be decoded ({ex.GetType().Name}); using gradient only.");
             return null;
         }
     }
