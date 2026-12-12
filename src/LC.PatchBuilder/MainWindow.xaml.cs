@@ -464,14 +464,7 @@ public partial class MainWindow : Window
     // ── Row models ─────────────────────────────────────────────────────────────────
 
 
-    public sealed class VolumeRow
-    {
-        public string Name { get; init; } = string.Empty;
-        public long Size { get; init; }
-        public string Hash { get; init; } = string.Empty;
-        public string SizeText => PathUtil.FormatBytes(Size);
-        public string HashPrefix => Hash.Length >= 16 ? Hash[..16] + "…" : Hash;
-    }
+
 }
 
 /// <summary>One row in the CHANGES grid. Top-level (not nested) so WPF can bind it by name.</summary>
@@ -503,4 +496,14 @@ public sealed class ChangeRow
     {
         public static string FormatBytes(long bytes) => PathUtil.FormatBytes(bytes);
     }
+}
+
+/// <summary>One pack volume in the RELEASE tab. Top-level so the ItemsControl template binds.</summary>
+public sealed class VolumeRow
+{
+    public string Name { get; init; } = string.Empty;
+    public long Size { get; init; }
+    public string Hash { get; init; } = string.Empty;
+    public string SizeText => PathUtil.FormatBytes(Size);
+    public string HashPrefix => Hash.Length >= 16 ? Hash[..16] + "…" : Hash;
 }

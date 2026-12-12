@@ -79,6 +79,24 @@ internal static class ScrollFreeScreens
             Pump(app, 400);
             RenderPage(window, Path.Combine(outDir, "builder-changes.png"), 1240, 780, app);
         }
+        if (window.FindName("VolumesList") is ItemsControl volumes && volumes.ItemsSource is System.Collections.IList volumeRows)
+        {
+            // Document the post-build state rather than the "Build a release…" empty state.
+            volumeRows.Add(new VolumeRow { Name = "lc-patch-2018.11.03.0007-v1.zip", Size = 247_100_000, Hash = "9f2c7b6a41d08e5c3b1a9f0e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a" });
+            volumeRows.Add(new VolumeRow { Name = "lc-patch-2018.11.03.0007-v2.zip", Size = 96_400_000, Hash = "3b1a9f0e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a9f2c7b6a41d08e5c" });
+            if (window.FindName("UploadPathText") is TextBlock upload)
+                upload.Text = @"C:\LastChaos\Releases\2018.11.03.0007\upload\" + Environment.NewLine +
+                              "Upload release.json, manifest.json and both volume zips.";
+        }
+        if (window.FindName("HistoryList") is ItemsControl history && history.ItemsSource is System.Collections.IList historyRows)
+        {
+            historyRows.Add("2018.11.03.0007   2 volumes   343.5 MB");
+            historyRows.Add("2018.11.03.0006   3 volumes   1.2 GB");
+            historyRows.Add("2018.11.03.0005   1 volume    412.0 MB");
+        }
+        if (window.FindName("ReleaseResultText") is TextBlock result)
+            result.Text = "Release 2018.11.03.0007 built · 247.1 MB to download · 9 files changed";
+
         if (window.FindName("TabRelease") is RadioButton releaseTab)
         {
             releaseTab.IsChecked = true;

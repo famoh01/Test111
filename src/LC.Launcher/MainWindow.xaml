@@ -343,7 +343,8 @@
                                             <ComboBoxItem Content="Português (pt-BR)" Tag="pt-BR" />
                                         </ComboBox>
                                         <TextBlock Grid.Row="1" Text="Extra arguments" Style="{StaticResource SettingLabel}" />
-                                        <TextBox x:Name="ExtraArgsBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource Input.Text}" Width="300" HorizontalAlignment="Left" />
+                                        <TextBox x:Name="ExtraArgsBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource Input.Text}" Width="300"
+                                                 HorizontalAlignment="Left" VerticalAlignment="Center" />
                                     </Grid>
 
                                     <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
