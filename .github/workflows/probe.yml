@@ -14,7 +14,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path ci-out | Out-Null
           dotnet build LC.Launcher.slnx -c Release --disable-build-servers -p:UseSharedCompilation=false -m:1 -v minimal 2>&1 | Out-File -Encoding utf8 ci-out/probe.txt
           "BUILD_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 ci-out/probe.txt
-          dotnet test tests/LC.Core.Tests/LC.Core.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~DeltaDebugProbe|FullyQualifiedName~BinaryDeltaTests" --logger "console;verbosity=detailed" 2>&1 | Out-File -Append -Encoding utf8 ci-out/probe.txt
+          dotnet test tests/LC.Core.Tests/LC.Core.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~VersionDebugProbe|FullyQualifiedName~StateAndConfigTests" --logger "console;verbosity=detailed" 2>&1 | Out-File -Append -Encoding utf8 ci-out/probe.txt
           "TEST_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 ci-out/probe.txt
       - name: commit
         if: always()
