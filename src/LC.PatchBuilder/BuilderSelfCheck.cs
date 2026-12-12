@@ -88,7 +88,7 @@ internal static class BuilderSelfCheck
                 var engine = new BuildEngine(project);
                 release2 = engine.BuildAsync("1.0.0.0002", allowEmptyRelease: false, null, CancellationToken.None).GetAwaiter().GetResult();
                 if (!release2.Success) { sb.AppendLine(release2.Error); return false; }
-                sb.AppendLine($"      added={release2.Diff.AddedCount} modified={release2.Diff.ModifiedCount} deleted={release2.Diff.DeletedCount} deltas={release2.Diff.ModifiedCount}");
+                sb.AppendLine($"      added={release2.Diff.AddedCount} modified={release2.Diff.ModifiedCount} deleted={release2.Diff.DeletedCount}");
                 return release2.Diff.AddedCount == 1 && release2.Diff.ModifiedCount == 1 && release2.Diff.DeletedCount == 1;
             });
 
@@ -101,20 +101,28 @@ internal static class BuilderSelfCheck
 
             Check("release applies onto a clean client", () =>
             {
+                // Mirrors LC.Core.Services.UpdateService: read patch.json from the packs, apply, verify.
                 var client = Path.Combine(root, "client");
                 Directory.CreateDirectory(client);
                 var manifestPath = Path.Combine(release2!.Output!.ReleaseRoot, "manifest.json");
                 var manifest = System.Text.Json.JsonSerializer.Deserialize<Manifest>(File.ReadAllText(manifestPath), JsonSerializerOptionsFactory.Compact)!;
-                var pack = Directory.GetFiles(release2.Output.ReleaseRoot, "*.zip").OrderBy(f => f).ToList();
-                var package = new PatchPackage
+                var packs = Directory.GetFiles(release2.Output.ReleaseRoot, "*.zip").OrderBy(f => f).ToList();
+                PatchPackage? package = null;
+                foreach (var pack in packs)
                 {
-                    ToVersion = "1.0.0.0002",
-                    WriteFiles = manifest.Files.ToList(),
-                    DeleteFiles = []
-                };
+                    using var zip = System.IO.Compression.ZipFile.OpenRead(pack);
+                    var entry = zip.GetEntry(PatchPackage.FileName);
+                    if (entry is null) continue;
+                    using var reader = new StreamReader(entry.Open());
+                    package = System.Text.Json.JsonSerializer.Deserialize<PatchPackage>(reader.ReadToEnd(), JsonSerializerOptionsFactory.Compact);
+                    if (package is not null) break;
+                }
+                if (package is null) { sb.AppendLine("      patch.json not found in any volume"); return false; }
+                sb.AppendLine($"      package: {package.WriteFiles.Count} writes, {package.DeleteFiles.Count} deletes, {package.Deltas?.Count ?? 0} deltas");
                 var applier = new PatchApplier();
-                applier.ApplyAsync(client, pack, package, new ApplyOptions { BackupDirectory = Path.Combine(root, "bak") }, null, CancellationToken.None).GetAwaiter().GetResult();
+                var applied = applier.ApplyAsync(client, packs, package, new ApplyOptions { BackupDirectory = Path.Combine(root, "bak") }, null, CancellationToken.None).GetAwaiter().GetResult();
                 var report = new IntegrityVerifier().VerifyAsync(client, manifest, new VerifyOptions { Mode = "full" }, null, CancellationToken.None).GetAwaiter().GetResult();
+                sb.AppendLine($"      applied {applied.WrittenFiles.Count} files; verify: missing={report.Missing.Count} corrupt={report.Corrupt.Count}");
                 return report.IsHealthy;
             });
 

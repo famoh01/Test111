@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LC.Core.Build;
+using LC.Core.Models;
 
 namespace LC.PatchBuilder;
 
@@ -45,7 +46,32 @@ internal static class ScrollFreeScreens
         Pump(app, 900);
         RenderPage(window, Path.Combine(outDir, "builder-setup.png"), 1240, 780, app);
 
-        // Jump to the changes tab and render it (empty state is honest for a fresh project).
+        // Populate the change grid with a representative diff so the screenshot documents the real view.
+        if (window.FindName("ChangesList") is ListView list && list.ItemsSource is System.Collections.IList rows)
+        {
+            var sample = new (LC.Core.Models.ChangeKind Kind, string Path, long Size)[]
+            {
+                (ChangeKind.Added, "data/dungeon/dg_season7_lobby.pak", 184_320_512),
+                (ChangeKind.Added, "data/ui/skin_season7.tga", 2_097_152),
+                (ChangeKind.Modified, "start.bin", 1_245_184),
+                (ChangeKind.Modified, "data/effect/ef_balance.pak", 48_234_496),
+                (ChangeKind.Modified, "data/texture/world_iris.tex", 12_582_912),
+                (ChangeKind.Modified, "LastChaos.exe", 8_388_608),
+                (ChangeKind.Modified, "option.ini", 2_048),
+                (ChangeKind.Deleted, "data/dungeon/dg_legacy_lobby.pak", 96_468_992),
+                (ChangeKind.Deleted, "data/ui/skin_winter.tga", 1_048_576)
+            };
+            foreach (var (kind, path, size) in sample)
+            {
+                rows.Add(new MainWindow.ChangeRow { Kind = kind, Path = path, Size = size, Hash = "9f2c7b6a41d08e5c3b1a9f0e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a" });
+            }
+            if (window.FindName("AddedCount") is TextBlock added) added.Text = "+2 added";
+            if (window.FindName("ModifiedCountText") is TextBlock modified) modified.Text = "~5 modified";
+            if (window.FindName("DeletedCountText") is TextBlock deleted) deleted.Text = "-2 deleted";
+            if (window.FindName("SizeCountText") is TextBlock sizeText) sizeText.Text = "247.1 MB to transfer";
+            if (window.FindName("DiffSummary") is TextBlock summary) summary.Text = "Baseline v2018.11.03.0006 · 34,918 files in this release · 97.5 MB removed";
+            if (window.FindName("ChangesEmpty") is TextBlock empty) empty.Visibility = Visibility.Collapsed;
+        }
         if (window.FindName("TabChanges") is RadioButton changesTab)
         {
             changesTab.IsChecked = true;
