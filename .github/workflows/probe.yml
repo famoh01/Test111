@@ -13,24 +13,22 @@ jobs:
       - name: NuGet versions
         shell: pwsh
         run: |
-          $lines = @()
-          try {
-            $r = Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlite/index.json"
-            $lines += "Microsoft.Data.Sqlite versions (10.x):"
-            $lines += ($r.versions | Where-Object { $_ -like "10.*" } | Select-Object -Last 12)
-          } catch { $lines += "sqlite probe failed: $_" }
-          try {
-            $r2 = Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/sqlitepclraw.bundle_e_sqlite3/index.json"
-            $lines += "SQLitePCLRaw.bundle_e_sqlite3 latest: " + ($r2.versions | Select-Object -Last 3)
-          } catch { $lines += "pclraw probe failed: $_" }
-          $lines | Out-File -Encoding utf8 probe-nuget.txt
-          Get-Content probe-nuget.txt
+          $out = @()
+          foreach ($p in @("xunit","xunit.runner.visualstudio","microsoft.net.test.sdk","coverlet.collector")) {
+            try {
+              $r = Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/$p/index.json"
+              $stable = $r.versions | Where-Object { $_ -notmatch '-' }
+              $out += "$p => " + ($stable | Select-Object -Last 4 | ForEach-Object { $_ }) -join ", "
+            } catch { $out += "$p FAILED" }
+          }
+          $out | Out-File -Encoding utf8 probe-nuget2.txt
+          Get-Content probe-nuget2.txt
       - name: push back
         shell: pwsh
         run: |
           git config user.email "ci@example.invalid"
           git config user.name "LC Build Agent"
           git checkout -B ci-probe-artifacts
-          git add probe-nuget.txt
-          git commit -m "chore: nuget probe [skip ci]"
+          git add probe-nuget2.txt
+          git commit -m "chore: nuget probe 2 [skip ci]"
           git push -f origin ci-probe-artifacts
