@@ -38,6 +38,25 @@ public class BinaryDeltaTests
     }
 
     [Fact]
+    public void Delta_DeclaresCorrectTargetLengthAndRoundTripsEverySize()
+    {
+        using var ws = new TestWorkspace();
+        foreach (var size in new[] { 0, 1, 4095, 4096, 4097, 65536, 65537, 300_001 })
+        {
+            var a = RandomBytes(Math.Max(1, size / 2), size + 1);
+            var b = RandomBytes(size, size + 2);
+            var src = ws.WriteBytes($"a{size}.bin", a);
+            var tgt = ws.WriteBytes($"b{size}.bin", b);
+            var delta = BinaryDelta.Create(src, tgt);
+            var header = BinaryDelta.ReadHeader(ws.WriteBytes($"d{size}.lcdelta", delta.Data));
+            Assert.Equal((uint)size, header.TargetLength);
+            var result = BinaryDelta.Apply(src, ws.Path_($"d{size}.lcdelta"), ws.Path_($"out{size}.bin"));
+            Assert.True(result.HashVerified, $"size {size}");
+            Assert.Equal(b, File.ReadAllBytes(ws.Path_($"out{size}.bin")));
+        }
+    }
+
+    [Fact]
     public void Delta_HandlesCompletelyDifferentFiles()
     {
         using var ws = new TestWorkspace();

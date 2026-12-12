@@ -46,6 +46,7 @@ public static class BinaryDelta
         var header = new byte[16];
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(0), Magic);
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(4), (uint)targetLength);
+        var outputBytes = 0;
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(8), (uint)blockSize);
         output.Write(header, 0, 12);
 
@@ -77,11 +78,13 @@ public static class BinaryDelta
                     BinaryPrimitives.WriteInt32LittleEndian(op[9..], read);
                     output.Write(op);
                     copiedBytes += read;
+                    outputBytes += read;
                 }
                 else
                 {
                     literal.Write(buffer, 0, read);
                     literalBytes += read;
+                    outputBytes += read;
                 }
                 offset += read;
             }
@@ -173,7 +176,7 @@ public static class BinaryDelta
                 }
                 else
                 {
-                    throw new InvalidDataException($"Unknown delta opcode {first}.");
+                    throw new InvalidDataException($"Unknown delta opcode {first} at source offset {source.Position}, output {produced}/{targetLength} bytes.");
                 }
             }
 
