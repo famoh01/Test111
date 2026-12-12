@@ -134,7 +134,8 @@ public static class BinaryDelta
         long produced = 0;
         try
         {
-            Span<byte> opBuf = stackalloc byte[13];
+            byte[] opBuf = new byte[13];
+            byte[] expected = new byte[32];
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
@@ -176,7 +177,6 @@ public static class BinaryDelta
                 }
             }
 
-            var expected = new byte[32];
             if (ReadFully(delta, expected, 0, 32) != 32) throw new InvalidDataException("Delta truncated (checksum).");
             var actual = sha.GetHashAndReset();
             var ok = CryptographicOperations.FixedTimeEquals(expected, actual);
@@ -193,7 +193,7 @@ public static class BinaryDelta
     public static (uint TargetLength, uint BlockSize) ReadHeader(string deltaPath)
     {
         using var fs = new FileStream(deltaPath, FileMode.Open, FileAccess.Read, FileShare.Read, 12);
-        Span<byte> header = stackalloc byte[12];
+        var header = new byte[12];
         if (ReadFully(fs, header, 0, 12) != 12) throw new InvalidDataException("Delta truncated.");
         if (BinaryPrimitives.ReadUInt32LittleEndian(header) != Magic) throw new InvalidDataException("Not an LCD1 delta.");
         return (BinaryPrimitives.ReadUInt32LittleEndian(header[4..]), BinaryPrimitives.ReadUInt32LittleEndian(header[8..]));
