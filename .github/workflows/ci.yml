@@ -142,6 +142,12 @@ jobs:
           git config user.name "LC Build Agent"
           git checkout -B ci-status
           git add -A -f ci-out
-          if (Test-Path screenshots) { git add -A -f screenshots }
+          if (Test-Path screenshots) {
+            git add -A -f screenshots
+            # Keep the README's copies current: they are the same renders, just committed for docs.
+            New-Item -ItemType Directory -Force -Path docs/screenshots | Out-Null
+            Copy-Item screenshots/*.png docs/screenshots/ -Force
+            git add -A -f docs/screenshots
+          }
           git commit -m "chore(ci): evidence [skip ci]"
           git push -f origin ci-status
