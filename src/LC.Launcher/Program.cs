@@ -14,6 +14,10 @@ internal static class Program
     {
         if (args.Any(a => a.Equals("--self-check", StringComparison.OrdinalIgnoreCase)))
         {
+            // The pack:// scheme is registered by WPF's Application type. Creating one (and never
+            // calling Run) makes Application.GetResourceStream resolve component resources in a
+            // headless process, which is exactly what the resource assertions need.
+            EnsureWpfResourceContext();
             return SelfCheck.Run(args);
         }
 
@@ -25,5 +29,19 @@ internal static class Program
         var app = new App();
         app.InitializeComponent();
         return app.Run();
+    }
+
+    /// <summary>Registers the pack:// URI scheme without showing a window.</summary>
+    private static void EnsureWpfResourceContext()
+    {
+        if (Application.Current is not null) return;
+        try
+        {
+            _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Could not create a WPF Application for resource probing: {ex.Message}");
+        }
     }
 }
