@@ -55,6 +55,8 @@ public static class BinaryDelta
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = ArrayPool<byte>.Shared.Rent(blockSize);
         var literal = new MemoryStream();
+        // Allocated once: a stackalloc inside the loop grows the frame on every block (CA2014).
+        Span<byte> op = stackalloc byte[13];
         long copiedBytes = 0;
         long literalBytes = 0;
         try
@@ -74,7 +76,6 @@ public static class BinaryDelta
                 if (read == blockSize && sourceIndex.TryGetValue(key, out var sourceOffset))
                 {
                     FlushLiteral(output, literal, ref literalBytes);
-                    Span<byte> op = stackalloc byte[13];
                     op[0] = OpCopy;
                     BinaryPrimitives.WriteInt64LittleEndian(op[1..], sourceOffset);
                     BinaryPrimitives.WriteInt32LittleEndian(op[9..], read);

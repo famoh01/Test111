@@ -11,6 +11,9 @@ public sealed class BandwidthLimiter
 {
     private readonly long _bytesPerSecond;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
+    // Private gate: locking on the Stopwatch instance itself would let unrelated code
+    // (or another limiter sharing the instance) deadlock us.
+    private readonly object _gate = new();
     private double _allowedBytes;
     private long _lastTicks;
 
@@ -23,25 +26,34 @@ public sealed class BandwidthLimiter
 
     public bool Enabled => _bytesPerSecond > 0;
 
-    /// <summary>Records bytes transferred and waits if the bucket is empty.</summary>
+    /// <summary>Records bytes transferred and waits until the bucket can pay for them.</summary>
     public async Task ConsumeAsync(int bytes, CancellationToken ct)
     {
-        if (!Enabled) return;
+        if (!Enabled || bytes <= 0) return;
 
+        // The charge is applied exactly once. Subtracting inside the wait loop would deepen the
+        // deficit on every pass and never converge, so the loop only waits for the shortfall.
         while (true)
         {
             double waitSeconds;
-            lock (_clock)
+            lock (_gate)
             {
                 var now = _clock.ElapsedTicks;
                 var elapsed = (now - _lastTicks) / (double)Stopwatch.Frequency;
                 _lastTicks = now;
                 _allowedBytes = Math.Min(_bytesPerSecond, _allowedBytes + elapsed * _bytesPerSecond);
-                _allowedBytes -= bytes;
-                if (_allowedBytes >= 0) return;
-                waitSeconds = -_allowedBytes / (double)_bytesPerSecond;
+
+                if (_allowedBytes >= bytes)
+                {
+                    _allowedBytes -= bytes;
+                    return;
+                }
+
+                waitSeconds = (bytes - _allowedBytes) / (double)_bytesPerSecond;
             }
-            await Task.Delay(TimeSpan.FromSeconds(Math.Min(waitSeconds, 1.0)), ct).ConfigureAwait(false);
+
+            ct.ThrowIfCancellationRequested();
+            await Task.Delay(TimeSpan.FromSeconds(Math.Min(waitSeconds, 0.5)), ct).ConfigureAwait(false);
         }
     }
 }
