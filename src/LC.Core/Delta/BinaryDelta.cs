@@ -237,6 +237,18 @@ public static class BinaryDelta
         return hash;
     }
 
+    internal static int ReadFully(Stream stream, Span<byte> buffer)
+    {
+        var total = 0;
+        while (total < buffer.Length)
+        {
+            var read = stream.Read(buffer[total..]);
+            if (read <= 0) break;
+            total += read;
+        }
+        return total;
+    }
+
     internal static int ReadFully(Stream stream, byte[] buffer, int offset, int count)
     {
         var total = 0;
