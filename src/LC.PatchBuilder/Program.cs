@@ -2,17 +2,24 @@ using System.Windows;
 
 namespace LC.PatchBuilder;
 
+/// <summary>Entry point. Supports a headless <c>--self-check</c> used by CI.</summary>
 internal static class Program
 {
     [STAThread]
-    private static void Main(string[] args)
+    private static int Main(string[] args)
     {
-        if (args.Contains("--self-check"))
+        if (args.Any(a => a.Equals("--self-check", StringComparison.OrdinalIgnoreCase)))
         {
-            Console.WriteLine("builder self-check placeholder");
-            return;
+            return BuilderSelfCheck.Run(args);
         }
-        var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-        app.Run(new Window { Title = "LC Patch Builder", Width = 400, Height = 200 });
+
+        if (args.Any(a => a.Equals("--render-screens", StringComparison.OrdinalIgnoreCase)))
+        {
+            return ScrollFreeScreens.Run(args);
+        }
+
+        var app = new App();
+        app.InitializeComponent();
+        return app.Run();
     }
 }

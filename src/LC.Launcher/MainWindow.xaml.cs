@@ -144,7 +144,7 @@ public partial class MainWindow : Window
     private void ToggleMaximize()
     {
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        BtnMaximize.Glyph = WindowState == WindowState.Maximized ? Controls.ChromeGlyph.Restore : Controls.ChromeGlyph.Maximize;
+        BtnMaximize.Glyph = WindowState == WindowState.Maximized ? LC.UI.ChromeGlyph.Restore : LC.UI.ChromeGlyph.Maximize;
         RootBorder.CornerRadius = WindowState == WindowState.Maximized ? new CornerRadius(0) : new CornerRadius(6);
     }
 
@@ -246,10 +246,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private static bool SenderIsButton(object sender, out Controls.ChromeButton button)
+    private static bool SenderIsButton(object sender, out LC.UI.ChromeButton button)
     {
-        button = sender as Controls.ChromeButton ?? new Controls.ChromeButton();
-        return sender is Controls.ChromeButton;
+        button = sender as LC.UI.ChromeButton ?? new LC.UI.ChromeButton();
+        return sender is LC.UI.ChromeButton;
     }
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e) => _vm.OpenGameFolder();

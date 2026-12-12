@@ -58,8 +58,8 @@
     </LinearGradientBrush>
 
     <!-- ── Typography ─────────────────────────────────────────────────────────── -->
-    <FontFamily x:Key="Font.Display">pack://application:,,,/LC.Launcher;component/Resources/#Cinzel Decorative</FontFamily>
-    <FontFamily x:Key="Font.Body">pack://application:,,,/LC.Launcher;component/Resources/#Almendra</FontFamily>
+    <FontFamily x:Key="Font.Display">pack://application:,,,/LC.Core;component/Resources/Fonts/#Cinzel Decorative</FontFamily>
+    <FontFamily x:Key="Font.Body">pack://application:,,,/LC.Core;component/Resources/Fonts/#Almendra</FontFamily>
     <FontFamily x:Key="Font.Ui">Segoe UI</FontFamily>
 
     <Style x:Key="Text.Display" TargetType="TextBlock">
@@ -94,7 +94,7 @@
     </Style>
 
     <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}" />
-    <Style TargetType="ToolTip">
+    <Style TargetType="ToolTip" x:Key="Theme.ToolTip">
         <Setter Property="Background" Value="{StaticResource Brush.PanelRaised}" />
         <Setter Property="Foreground" Value="{StaticResource Brush.Parchment}" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Ui}" />

@@ -3,7 +3,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace LC.Launcher.Controls;
+namespace LC.UI;
 
 /// <summary>Minimize / maximize / close buttons drawn as engraved gold glyphs.</summary>
 public enum ChromeGlyph

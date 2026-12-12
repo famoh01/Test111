@@ -18,6 +18,17 @@
     <Using Include="System.Threading.Tasks" />
   </ItemGroup>
 
+  <!-- Shared launcher artwork lives with the UI toolkit so both applications can use it. -->
+  <ItemGroup>
+    <Resource Include="Resources\background.png" LogicalName="LC.Core.background.png" />
+    <Resource Include="Resources\crest.png" LogicalName="LC.Core.crest.png" />
+    <Resource Include="Resources\Fonts\CinzelDecorative-Regular.ttf" />
+    <Resource Include="Resources\Fonts\CinzelDecorative-Bold.ttf" />
+    <Resource Include="Resources\Fonts\Almendra-Regular.ttf" />
+    <Resource Include="Resources\Fonts\Almendra-Bold.ttf" />
+    <Resource Include="Resources\Fonts\OFL.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
   </ItemGroup>

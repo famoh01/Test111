@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 
-namespace LC.Launcher.Controls;
+namespace LC.UI;
 
 /// <summary>A horizontal gold divider with a diamond finial — the launcher's signature rule.</summary>
 public sealed class Ornament : FrameworkElement

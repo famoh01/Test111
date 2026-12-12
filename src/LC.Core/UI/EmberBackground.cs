@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace LC.Launcher.Controls;
+namespace LC.UI;
 
 /// <summary>
 /// Window backdrop: paints the embedded dark-fantasy artwork with a cinematic treatment
@@ -15,11 +15,11 @@ public sealed class EmberBackground : FrameworkElement
     private static readonly Random Rng = new(2018);
 
     private readonly List<Particle> _embers = new();
-    private readonly List<CanvasDrawingSession> _rings = new();
+
     private readonly TimeSpan _start = TimeSpan.Zero;
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
-    private BitmapSource? _art;
-    private bool _artTried;
+    private static readonly BitmapSource? SharedArt = TryLoadArt();
+    private readonly BitmapSource? _art = SharedArt;
     private DateTime _lastFrame = DateTime.MinValue;
     private double _vignettePhase;
 
@@ -27,8 +27,6 @@ public sealed class EmberBackground : FrameworkElement
     {
         public double X, Y, Speed, Size, Drift, Phase, Opacity;
     }
-
-    private readonly record struct CanvasDrawingSession(Rect Bounds, double Seed, double Speed, double Opacity);
 
     public EmberBackground()
     {
@@ -46,29 +44,26 @@ public sealed class EmberBackground : FrameworkElement
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         CompositionTarget.Rendering += OnRendering;
-        EnsureArt();
         SeedEmbers();
     }
 
-    private void EnsureArt()
+    private static BitmapSource? TryLoadArt()
     {
-        if (_artTried) return;
-        _artTried = true;
         try
         {
-            var stream = typeof(EmberBackground).Assembly.GetManifestResourceStream("LC.Launcher.background.png");
-            if (stream is null) return;
+            var stream = typeof(EmberBackground).Assembly.GetManifestResourceStream("LC.Core.background.png");
+            if (stream is null) return null;
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.StreamSource = stream;
             bmp.EndInit();
             bmp.Freeze();
-            _art = bmp;
+            return bmp;
         }
         catch
         {
-            _art = null;
+            return null;
         }
     }
 
@@ -89,11 +84,6 @@ public sealed class EmberBackground : FrameworkElement
             });
         }
 
-        _rings.Clear();
-        for (var i = 0; i < 3; i++)
-        {
-            _rings.Add(new CanvasDrawingSession(new Rect(0, 0, 1, 1), Rng.NextDouble() * 10, 0.35 + i * 0.15, 0.05 + i * 0.02));
-        }
     }
 
     private void OnRendering(object? sender, EventArgs e)

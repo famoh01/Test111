@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace LC.Launcher.Controls;
+namespace LC.UI;
 
 /// <summary>
 /// The launcher's progress bar: recessed trench, animated gold→ember fill with a moving

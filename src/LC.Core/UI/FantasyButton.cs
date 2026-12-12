@@ -4,7 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace LC.Launcher.Controls;
+namespace LC.UI;
 
 /// <summary>
 /// Custom-drawn fantasy action button: beveled stone plate, gold inlay border, sheen,

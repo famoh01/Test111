@@ -17,15 +17,9 @@
     <ProjectReference Include="..\LC.Core\LC.Core.csproj" />
   </ItemGroup>
 
-  <!-- Art and fonts ship as WPF resources so pack:// URIs resolve for images and fonts. -->
   <ItemGroup>
-    <Resource Include="Resources\background.png" />
-    <Resource Include="Resources\crest.png" />
-    <Resource Include="Resources\Fonts\CinzelDecorative-Regular.ttf" />
-    <Resource Include="Resources\Fonts\CinzelDecorative-Bold.ttf" />
-    <Resource Include="Resources\Fonts\Almendra-Regular.ttf" />
-    <Resource Include="Resources\Fonts\Almendra-Bold.ttf" />
-    <Resource Include="Resources\Fonts\OFL.txt" />
+    <Page Include="UI\Colors.xaml" />
+    <Page Include="Themes\Templates.xaml" />
   </ItemGroup>
 
   <ItemGroup>

@@ -17,6 +17,11 @@ internal static class Program
             return SelfCheck.Run(args);
         }
 
+        if (args.Any(a => a.Equals("--render-screens", StringComparison.OrdinalIgnoreCase)))
+        {
+            return ScreenshotRunner.Run(args);
+        }
+
         var app = new App();
         app.InitializeComponent();
         return app.Run();

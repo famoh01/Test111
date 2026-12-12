@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace LC.Launcher.Controls;
+namespace LC.UI;
 
 /// <summary>A single-line text flow that scrolls itself (ticker for server news).</summary>
 public sealed class ScrollingText : TextBlock

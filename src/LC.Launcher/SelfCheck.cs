@@ -48,14 +48,15 @@ internal static class SelfCheck
         Check("embedded UI art present", () =>
         {
             var asm = typeof(SelfCheck).Assembly;
-            return new[] { "LC.Launcher.background.png", "LC.Launcher.crest.png" }
-                .All(n => asm.GetManifestResourceStream(n) is not null);
+            var core = typeof(LC.UI.EmberBackground).Assembly;
+            return new[] { "LC.Core.background.png", "LC.Core.crest.png" }
+                .All(n => core.GetManifestResourceStream(n) is not null);
         });
 
         Check("embedded fonts present", () =>
         {
-            var asm = typeof(SelfCheck).Assembly;
-            return asm.GetManifestResourceNames().Count(n => n.StartsWith("LC.Launcher.Fonts.")) >= 4;
+            var asm = typeof(LC.UI.EmberBackground).Assembly;
+            return asm.GetManifestResourceNames().Count(n => n.Contains("Fonts.") && n.EndsWith(".ttf")) >= 4;
         });
 
         Check("data directory writable", () =>

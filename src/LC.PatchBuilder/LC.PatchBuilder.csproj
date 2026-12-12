@@ -14,4 +14,19 @@
   <ItemGroup>
     <ProjectReference Include="..\LC.Core\LC.Core.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="UI\Colors.xaml" />
+    <Resource Include="Themes\Templates.xaml" />
+  </ItemGroup>
+
+  <!-- Restore implicit usings that the WPF SDK drops. -->
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
 </Project>
