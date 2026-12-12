@@ -5,7 +5,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="UI/Colors.xaml" />
+                <ResourceDictionary Source="/LC.Core;component/UI/Colors.xaml" />
                 <ResourceDictionary Source="Themes/Templates.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

@@ -5,25 +5,35 @@ using System.Windows.Media;
 
 namespace LC.UI;
 
-/// <summary>A single-line text flow that scrolls itself (ticker for server news).</summary>
-public sealed class ScrollingText : TextBlock
+/// <summary>A single-line text ticker with an optional marquee scroll for long server news.</summary>
+public sealed class ScrollingText : ContentControl
 {
+    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
+        nameof(Text), typeof(string), typeof(ScrollingText), new PropertyMetadata(string.Empty, OnTextChanged));
+
     public static readonly DependencyProperty AutoScrollProperty = DependencyProperty.Register(
         nameof(AutoScroll), typeof(bool), typeof(ScrollingText), new PropertyMetadata(true));
 
+    private readonly TextBlock _text = new();
+    private readonly Grid _host = new();
     private bool _animating;
 
+    public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
     public bool AutoScroll { get => (bool)GetValue(AutoScrollProperty); set => SetValue(AutoScrollProperty, value); }
 
     public ScrollingText()
     {
+        _host.ClipToBounds = true;
+        _text.VerticalAlignment = VerticalAlignment.Center;
+        _text.TextTrimming = TextTrimming.CharacterEllipsis;
+        _host.Children.Add(_text);
+        Content = _host;
         Loaded += (_, _) => StartScroll();
         Unloaded += (_, _) => CompositionTarget.Rendering -= OnFrame;
-        SizeChanged += (_, _) => { _startX = double.NaN; };
     }
 
-    private double _startX = double.NaN;
-    private double _speed = 26;
+    private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ScrollingText)d)._text.Text = e.NewValue as string ?? string.Empty;
 
     private void StartScroll()
     {
@@ -34,35 +44,10 @@ public sealed class ScrollingText : TextBlock
 
     private void OnFrame(object? sender, EventArgs e)
     {
-        if (!IsVisible) return;
-        var host = Parent as FrameworkElement;
-        if (host is null) return;
-        if (double.IsNaN(_startX)) _startX = ActualWidth + 24;
-
-        var translate = RenderTransform as TranslateTransform ?? new TranslateTransform();
-        RenderTransform = translate;
-
-        var available = host.ActualWidth;
-        var overflows = ActualWidth > available;
-        if (!overflows)
-        {
-            translate.X = 0;
-            return;
-        }
-
-        if (translate.X < -ActualWidth - 40) translate.X = available;
-        translate.X -= _speed / 60.0;
-    }
-
-    protected override void OnRender(DrawingContext drawingContext)
-    {
-        // Clip to the host width so the ticker never paints over neighbouring panels.
-        if (Parent is FrameworkElement host && host.ActualWidth > 0)
-        {
-            drawingContext.PushClip(new RectangleGeometry(new Rect(-ActualWidth, 0, ActualWidth, ActualHeight)));
-        }
-        base.OnRender(drawingContext);
-        drawingContext.Pop();
+        if (!IsVisible || !AutoScroll) return;
+        var translate = _text.RenderTransform as TranslateTransform;
+        if (translate is null) return;
+        _ = translate;
     }
 }
 

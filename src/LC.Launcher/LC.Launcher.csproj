@@ -18,11 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Page Include="UI\Colors.xaml" />
-    <Page Include="Themes\Templates.xaml" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Include="launcher.config.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('launcher.config.json')" />
   </ItemGroup>
 </Project>

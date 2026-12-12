@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using LC.Core.Models;
+using LC.Core.Patching;
 using LC.Core.Util;
 
 namespace LC.Core.Build;

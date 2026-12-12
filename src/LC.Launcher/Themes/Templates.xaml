@@ -1,6 +1,10 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:LC.UI;assembly=LC.Core">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/LC.Core;component/UI/ThemeResources.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
             <!-- ══ Control templates ══════════════════════════════════════════════ -->
             <Style TargetType="controls:FantasyButton">
                 <Setter Property="Height" Value="40" />
