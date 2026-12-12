@@ -10,23 +10,27 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show environment
+      - name: NuGet versions
         shell: pwsh
         run: |
-          "run_id=$env:GITHUB_RUN_ID" | Out-File -Encoding utf8 probe-result.txt
-          "--- dotnet --list-sdks ---" | Out-File -Append -Encoding utf8 probe-result.txt
-          dotnet --list-sdks | Out-File -Append -Encoding utf8 probe-result.txt
-          "--- dotnet --list-runtimes ---" | Out-File -Append -Encoding utf8 probe-result.txt
-          dotnet --list-runtimes | Out-File -Append -Encoding utf8 probe-result.txt
-          "--- os ---" | Out-File -Append -Encoding utf8 probe-result.txt
-          [System.Environment]::OSVersion.VersionString | Out-File -Append -Encoding utf8 probe-result.txt
-          "PROBE_OK"
+          $lines = @()
+          try {
+            $r = Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlite/index.json"
+            $lines += "Microsoft.Data.Sqlite versions (10.x):"
+            $lines += ($r.versions | Where-Object { $_ -like "10.*" } | Select-Object -Last 12)
+          } catch { $lines += "sqlite probe failed: $_" }
+          try {
+            $r2 = Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/sqlitepclraw.bundle_e_sqlite3/index.json"
+            $lines += "SQLitePCLRaw.bundle_e_sqlite3 latest: " + ($r2.versions | Select-Object -Last 3)
+          } catch { $lines += "pclraw probe failed: $_" }
+          $lines | Out-File -Encoding utf8 probe-nuget.txt
+          Get-Content probe-nuget.txt
       - name: push back
         shell: pwsh
         run: |
           git config user.email "ci@example.invalid"
           git config user.name "LC Build Agent"
           git checkout -B ci-probe-artifacts
-          git add probe-result.txt
-          git commit -m "chore: probe results [ci-skip]"
+          git add probe-nuget.txt
+          git commit -m "chore: nuget probe [skip ci]"
           git push -f origin ci-probe-artifacts
