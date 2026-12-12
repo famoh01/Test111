@@ -27,6 +27,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="launcher.config.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('launcher.config.json')" />
+    <!-- No Condition: a conditional include silently drops the file when MSBuild evaluates the
+         expression from a different working directory, which shipped an unconfigured launcher
+         with no error. The build now fails if the file is ever absent. -->
+    <None Include="launcher.config.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
