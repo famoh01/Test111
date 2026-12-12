@@ -257,6 +257,7 @@
                                     <TextBlock Grid.Column="3" Text="SHA-256" Style="{StaticResource GridHeader}" VerticalAlignment="Center" />
                                 </Grid>
                                 <ListView x:Name="ChangesList" Grid.Row="1" Style="{StaticResource ListView.Dark}"
+                                          ColumnHeaderContainerStyle="{StaticResource GridViewColumnHeader.Dark}"
                                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                           VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                                     <ListView.ItemContainerStyle>
