@@ -29,7 +29,7 @@ internal static class ScreenshotRunner
 
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/LC.Core;component/UI/Colors.xaml", UriKind.Relative) });
-        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("Themes/Templates.xaml", UriKind.Relative) });
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/LC.Core;component/UI/ThemeResources.xaml", UriKind.Relative) });
 
         using var repository = new SettingsRepository(Path.Combine(tempRoot, "launcher.db"));
         var state = new ClientState
