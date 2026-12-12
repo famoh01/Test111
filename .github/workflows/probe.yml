@@ -1,0 +1,29 @@
+name: probe
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: restore probe
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory -Force -Path ci-out | Out-Null
+          dotnet --list-sdks | Out-File -Encoding utf8 ci-out/probe.txt
+          dotnet restore LC.Launcher.slnx --disable-build-servers 2>&1 | Out-File -Append -Encoding utf8 ci-out/probe.txt
+          "RESTORE_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 ci-out/probe.txt
+          dotnet restore tests/LC.Core.Tests/LC.Core.Tests.csproj 2>&1 | Out-File -Append -Encoding utf8 ci-out/probe.txt
+          "TEST_RESTORE_EXIT=$LASTEXITCODE" | Out-File -Append -Encoding utf8 ci-out/probe.txt
+      - name: commit
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.email "ci@example.invalid"
+          git config user.name "LC Build Agent"
+          git checkout -B ci-status
+          git add -f ci-out
+          git commit -m "chore(probe) [skip ci]"
+          git push -f origin ci-status
