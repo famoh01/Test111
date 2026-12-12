@@ -255,7 +255,10 @@
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="ListViewItem">
                                                         <Border x:Name="Row" Background="{TemplateBinding Background}" BorderBrush="#0FFFFFFF" BorderThickness="0,0,0,1">
-                                                            <ContentPresenter />
+                                                            <!-- Must be GridViewRowPresenter: a plain ContentPresenter renders
+                                                                 the item object with its ToString() ("LC.PatchBuilder.ChangeRow")
+                                                                 and never applies the GridViewColumn cell templates. -->
+                                                            <GridViewRowPresenter Columns="{TemplateBinding GridView.ColumnCollection}" />
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
